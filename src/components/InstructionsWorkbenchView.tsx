@@ -32,6 +32,7 @@ import {
 } from '../types/bidding';
 import { statusMeta } from '../utils/aivlAdapters';
 import { ChangeHistoryRecord } from '../types/history';
+import { useT } from '../i18n';
 
 type SubTab = 'summary' | 'base-data' | 'attachment' | 'validation';
 const INSTR_FILE_INPUT_ACCEPT = '.doc,.docx,.pdf,.xlsx,.xls,.txt';
@@ -68,6 +69,7 @@ export const InstructionsWorkbenchView: React.FC<InstructionsWorkbenchViewProps>
   onComplete,
   onLogChange,
 }) => {
+  const t = useT();
   const [subTab, setSubTab] = useState<SubTab>('summary');
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

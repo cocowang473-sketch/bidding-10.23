@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useT } from '../i18n';
 import {
   ChevronDown,
   ChevronUp,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 export const RequirementSummaryBanner: React.FC = () => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
 
   return (

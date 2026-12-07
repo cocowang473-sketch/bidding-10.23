@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { VariableValues, VariableMeta } from '../types/proposalVariables';
 import { VARIABLE_METADATA } from '../data/mockProposalComponents';
+import { useT } from '../i18n';
 import {
   Sliders,
   CheckCircle2,
@@ -34,6 +35,7 @@ export const VariableSidebar: React.FC<VariableSidebarProps> = ({
   onResetToDemoValues,
   componentTitle,
 }) => {
+  const t = useT();
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   // 当外部点击文本中的变量高亮徽章时，自动滚动并聚焦到侧边栏对应的输入框

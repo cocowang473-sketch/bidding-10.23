@@ -1,5 +1,6 @@
 import React from 'react';
 import { BoqItem, GlobalPricingParams } from '../types/pricing';
+import { useT } from '../i18n';
 import {
   Calculator,
   ShieldCheck,
@@ -28,6 +29,7 @@ export const PriceFormulaHoverCard: React.FC<PriceFormulaHoverCardProps> = ({
   onMouseEnter,
   onMouseLeave,
 }) => {
+  const t = useT();
   if (!anchorRect) return null;
 
   // 计算位置：默认定位在单元格左上方或正上方，防止跑出屏幕视口

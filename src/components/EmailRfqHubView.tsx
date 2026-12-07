@@ -11,6 +11,7 @@ import {
   GeneratedReplyOption,
 } from '../utils/rfqEmailTemplates';
 import { EmailTemplateManagerView } from './EmailTemplateManagerView';
+import { useT } from '../i18n';
 import {
   Mail,
   Send,
@@ -62,6 +63,7 @@ export const EmailRfqHubView: React.FC<EmailRfqHubViewProps> = ({
   activeSubModule: propActiveSubModule,
   onSubModuleChange,
 }) => {
+  const t = useT();
   // 询价中心二级子系统切换
   const [internalActiveSubModule, setInternalActiveSubModule] = useState<
     'records' | 'compare' | 'templates'

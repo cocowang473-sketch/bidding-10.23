@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useT } from '../i18n';
 import {
   RfqInquiryRecord,
   CurrencyType,
@@ -151,6 +152,7 @@ export const SendEmailRfqModal: React.FC<SendEmailRfqModalProps> = ({
   onSendRfq,
   onAdoptImmediately,
 }) => {
+  const t = useT();
   if (!isOpen) return null;
 
   const [step, setStep] = useState<'compose' | 'sent_and_reply'>('compose');

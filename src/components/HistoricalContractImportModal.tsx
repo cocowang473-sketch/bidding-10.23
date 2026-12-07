@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useT } from '../i18n';
 import {
   HistoricalContractRecord,
   MaterialComponent,
@@ -35,6 +36,7 @@ export const HistoricalContractImportModal: React.FC<HistoricalContractImportMod
   onImportSuccess,
   currentMaterials,
 }) => {
+  const t = useT();
   const [activeStep, setActiveStep] = useState<1 | 2>(1);
   const [pasteData, setPasteData] = useState('');
   const [parsedRecords, setParsedRecords] = useState<HistoricalContractRecord[]>([]);

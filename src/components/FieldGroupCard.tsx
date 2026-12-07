@@ -1,5 +1,6 @@
 import React from 'react';
 import { NoticeFieldValue } from '../types/bidding';
+import { useT } from '../i18n';
 
 interface FieldGroupCardProps {
   title: string;
@@ -8,6 +9,7 @@ interface FieldGroupCardProps {
 }
 
 export const FieldGroupCard: React.FC<FieldGroupCardProps> = ({ title, fields, compact }) => {
+  const t = useT();
   if (!fields.length) return null;
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">

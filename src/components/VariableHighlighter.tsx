@@ -1,6 +1,7 @@
 import React from 'react';
 import { VariableValues } from '../types/proposalVariables';
 import { Edit3, AlertCircle } from 'lucide-react';
+import { useT } from '../i18n';
 
 interface VariableHighlighterProps {
   content: string;
@@ -17,6 +18,7 @@ export const VariableHighlighter: React.FC<VariableHighlighterProps> = ({
   onSelectVariable,
   className = '',
 }) => {
+  const t = useT();
   // 正则匹配 [变量名] 格式，例如 [项目名称], [投标截止日期]
   const regex = /\[([^\]]+)\]/g;
   const parts: React.ReactNode[] = [];

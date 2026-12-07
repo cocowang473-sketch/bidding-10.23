@@ -22,6 +22,7 @@ import {
   Award,
   Zap,
 } from 'lucide-react';
+import { useT } from '../i18n';
 
 interface QuoteAdoptionModalProps {
   isOpen: boolean;
@@ -40,6 +41,7 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
   onClose,
   onAdoptQuote,
 }) => {
+  const t = useT();
   const [selectedQuoteIndex, setSelectedQuoteIndex] = useState<number>(0);
   const [isAdopting, setIsAdopting] = useState(false);
 
@@ -47,7 +49,7 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
 
   const replies = rfqRecord.supplierReplies || [];
 
-  // 计算折算到 DZD 当地货币到港含税价 (包括汇率、运费2%、港杂7%、关税30%)
+  // Calculate landed material cost in DZD (includes FX, freight 2%, port 7%, tariff 30% for CNY)
   const calculateLandedMaterialCostDzd = (price: number, currency: CurrencyType): number => {
     const freightAndPort = 1 + globalParams.freightRate + globalParams.portMiscRate;
     if (currency === 'EUR') {
@@ -63,7 +65,7 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
     return price;
   };
 
-  // 预估如果采纳该报价，新的综合单价 (DZD)
+  // Preview new unit price if this quote is adopted
   const previewNewUnitPriceDzd = (quote: SupplierReplyDetail): number => {
     const landedMaterial = calculateLandedMaterialCostDzd(quote.quotedPrice, quote.currency);
     const directCost = item.installationCostDzd + landedMaterial;
@@ -80,7 +82,7 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
     }, 400);
   };
 
-  // 寻找最低价
+  // Find lowest landed price
   const lowestLandedPrice = Math.min(
     ...replies.map((r) => calculateLandedMaterialCostDzd(r.quotedPrice, r.currency))
   );
@@ -88,7 +90,7 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-        {/* 头部 */}
+        {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-500/20 border border-emerald-400/30 rounded-xl text-emerald-300">
@@ -99,12 +101,12 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
                 <span className="font-mono text-xs px-2 py-0.5 rounded bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 font-semibold">
                   {item.itemNo}
                 </span>
-                <span className="text-xs text-emerald-200/80">供应商回函比选与一键智能采纳闭环</span>
+                <span className="text-xs text-emerald-200/80">{t('modals.rfqAdoption.title')}</span>
               </div>
               <h2 className="text-base font-bold text-white mt-0.5 flex items-center gap-2">
                 {item.descriptionZh}
                 <span className="text-xs font-normal text-emerald-200/70">
-                  (关联询价单号: {rfqRecord.inquiryNo})
+                  ({t('modals.rfqAdoption.linkedRfq' as any) || 'RFQ'}: {rfqRecord.inquiryNo})
                 </span>
               </h2>
             </div>
@@ -117,46 +119,46 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
           </button>
         </div>
 
-        {/* 核心内容区 */}
+        {/* Content */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1 text-xs text-slate-800">
-          {/* 当前量单项基准 vs 询价状态提示 */}
+          {/* Current BOQ baseline vs RFQ status */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="text-slate-500 block text-xs">当前清单采用价格基准</span>
+              <span className="text-slate-500 block text-xs">{t('modals.rfqAdoption.currentBaseline' as any) || 'Current BOQ Baseline Price'}</span>
               <div className="flex items-baseline gap-2 mt-0.5">
                 <span className="text-xl font-bold text-slate-900 font-mono">
                   {item.materialPriceOriginal.toLocaleString()} {item.materialCurrency}
                 </span>
                 <span className="text-slate-500 text-xs">
-                  (当前供应商: {item.selectedSupplierName || '暂未选定'})
+                  ({t('modals.rfqAdoption.currentSupplier' as any) || 'Supplier'}: {item.selectedSupplierName || t('modals.rfqAdoption.notSelected' as any) || 'N/A'})
                 </span>
               </div>
               <div className="text-slate-500 text-[11px] mt-1">
-                当前综合单价: <strong className="font-mono text-slate-800">{item.unitPriceDzd.toLocaleString()} DZD</strong> ·
-                工程量: <strong className="font-mono text-slate-800">{item.quantity} {item.unit}</strong>
+                {t('modals.rfqAdoption.currentUnitPrice' as any) || 'Current unit price'}: <strong className="font-mono text-slate-800">{item.unitPriceDzd.toLocaleString()} DZD</strong> ·
+                {t('workbench.table.quantity')}: <strong className="font-mono text-slate-800">{item.quantity} {item.unit}</strong>
               </div>
             </div>
 
             <div className="sm:border-l sm:border-slate-200 sm:pl-4">
-              <span className="text-[11px] text-slate-500 block">回函收集进度</span>
+              <span className="text-[11px] text-slate-500 block">{t('modals.rfqAdoption.replyProgress' as any) || 'Reply Progress'}</span>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs inline-flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  已收到 {replies.length} 家供应商正式回函
+                  {t('modals.rfqAdoption.receivedReplies' as any, { count: replies.length }) || `${replies.length} supplier replies received`}
                 </span>
               </div>
               <span className="text-[10px] text-slate-400 block mt-1">
-                点击下方任一家报价的「一键采纳」，系统将自动刷新量单价、关税及合价
+                {t('modals.rfqAdoption.adoptHint' as any) || 'Click "Adopt" below to auto-update BOQ pricing'}
               </span>
             </div>
           </div>
 
-          {/* 供应商报价对比卡片列表 */}
+          {/* Supplier quote comparison cards */}
           <div>
             <h3 className="text-xs font-bold text-slate-900 mb-3 flex items-center justify-between">
-              <span>供应商报价横向对比明细 (已折算至当地货币 DZD 进行同口径比选)</span>
+              <span>{t('modals.rfqAdoption.comparisonTitle' as any) || 'Supplier Quote Comparison (Normalized to DZD)'}</span>
               <span className="text-[11px] text-slate-500 font-normal">
-                排序规则: 按到港清关后综合折合价升序排列
+                {t('modals.rfqAdoption.sortRule' as any) || 'Sorted by landed cost (ascending)'}
               </span>
             </h3>
 
@@ -182,41 +184,41 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
-                    {/* 徽标 */}
+                    {/* Badges */}
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-bold text-slate-900 text-sm">{quote.supplierName}</span>
                         {isLowest && (
                           <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">
                             <Award className="w-3 h-3 text-emerald-600" />
-                            推荐最优价
+                            {t('modals.rfqAdoption.bestPrice' as any) || 'Best Price'}
                           </span>
                         )}
                         {isCurrentActive && (
                           <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">
-                            当前量单已用
+                            {t('modals.rfqAdoption.currentlyUsed' as any) || 'Currently Used'}
                           </span>
                         )}
                       </div>
                       <span className="text-[10px] text-slate-400 font-mono">#{idx + 1}</span>
                     </div>
 
-                    {/* 报价与折算 */}
+                    {/* Price & Calculation */}
                     <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-150 mb-3 space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">原币出厂报价:</span>
+                        <span className="text-slate-500">{t('modals.rfqAdoption.exWorksPrice' as any) || 'Ex-works price'}:</span>
                         <strong className="text-slate-900 font-mono text-sm">
                           {quote.quotedPrice.toLocaleString()} {quote.currency}
                         </strong>
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500">折合到港主材价 (含关税运杂):</span>
+                        <span className="text-slate-500">{t('modals.rfqAdoption.landedCost' as any) || 'Landed cost (w/ tariff & freight)'}:</span>
                         <strong className="font-mono text-emerald-700">
                           {landedCost.toLocaleString()} DZD
                         </strong>
                       </div>
                       <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200">
-                        <span className="text-slate-600">采纳后预计综合单价:</span>
+                        <span className="text-slate-600">{t('modals.rfqAdoption.projectedUnitPrice' as any) || 'Projected unit price after adoption'}:</span>
                         <span className="font-mono font-bold text-slate-900 flex items-center gap-1">
                           {newUnitDzd.toLocaleString()} DZD
                           {priceDiffPct < 0 ? (
@@ -228,37 +230,36 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
                               (+{priceDiffPct}%)
                             </span>
                           ) : (
-                            <span className="text-slate-400 text-[10px]">(持平)</span>
+                            <span className="text-slate-400 text-[10px]">({t('modals.rfqAdoption.unchanged' as any) || 'No change'})</span>
                           )}
                         </span>
                       </div>
                     </div>
 
-                    {/* 属性与交期 */}
+                    {/* Attributes & Lead Time */}
                     <div className="space-y-1 text-slate-600 text-[11px] mb-3">
                       <div className="flex items-center gap-1">
                         <Truck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span>
-                          产地: <strong className="text-slate-700">{quote.origin}</strong> · 交期:{' '}
-                          <strong className="text-slate-700">{quote.leadTime}</strong>
+                          {t('modals.itemDetail.origin' as any) || 'Origin'}: <strong className="text-slate-700">{quote.origin}</strong> · {t('rfq.compare.table.deliveryTime')}: <strong className="text-slate-700">{quote.leadTime}</strong>
                         </span>
                       </div>
                       {quote.paymentTerms && (
                         <div className="text-[10px] text-slate-500">
-                          付款方式: {quote.paymentTerms}
+                          {t('rfq.compare.table.paymentTerms')}: {quote.paymentTerms}
                         </div>
                       )}
                       {quote.quoteDetails && (
                         <div className="text-[10px] text-slate-500 italic bg-white/70 p-1 rounded border border-slate-100">
-                          “{quote.quoteDetails}”
+                          "{quote.quoteDetails}"
                         </div>
                       )}
                     </div>
 
-                    {/* 采纳操作按钮 */}
+                    {/* Adopt Button */}
                     <div className="pt-2 border-t border-slate-150 flex items-center justify-between">
                       <span className="text-[10px] text-slate-400">
-                        附件: {quote.replyAttachmentName || '技术规格报价函.pdf'}
+                        {t('modals.rfqAdoption.attachment' as any) || 'Attachment'}: {quote.replyAttachmentName || 'quote.pdf'}
                       </span>
 
                       <button
@@ -271,7 +272,7 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
                         }`}
                       >
                         <Check className="w-3.5 h-3.5" />
-                        <span>一键采纳此报价</span>
+                        <span>{t('modals.rfqAdoption.adoptQuote')}</span>
                       </button>
                     </div>
                   </div>
@@ -281,17 +282,17 @@ export const QuoteAdoptionModal: React.FC<QuoteAdoptionModalProps> = ({
           </div>
         </div>
 
-        {/* 底部说明栏 */}
+        {/* Footer */}
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>采纳后将自动同步更新物资库、历史签单库，并重新计算全标段汇总投标报价</span>
+            <span>{t('modals.rfqAdoption.autoSyncNote' as any) || 'After adoption, system will auto-sync material library, historical contracts, and recalculate total bid amount'}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 text-xs font-semibold cursor-pointer"
           >
-            取消
+            {t('common.actions.cancel')}
           </button>
         </div>
       </div>

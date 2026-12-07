@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ProposalSection, VariableValues, LanguageMode } from '../types/proposalVariables';
 import { INITIAL_VARIABLE_VALUES_FR } from '../data/mockProposalComponents';
+import { useT } from '../i18n';
 import {
   X,
   FileText,
@@ -28,6 +29,7 @@ export const BilingualProposalExportModal: React.FC<BilingualProposalExportModal
   variableValues,
   defaultLanguage = 'bilingual',
 }) => {
+  const t = useT();
   const [selectedLang, setSelectedLang] = useState<LanguageMode>(defaultLanguage);
   const [copied, setCopied] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string>('all');

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { EmailTemplateItem, VendorCategoryType, CurrencyType } from '../types/pricing';
+import { useT } from '../i18n';
 import {
   PRESET_EMAIL_VARIABLES,
   DEFAULT_EMAIL_TEMPLATES,
@@ -35,6 +36,7 @@ export const EmailTemplateManagerView: React.FC<EmailTemplateManagerViewProps> =
   onUpdateTemplates,
   onSelectTemplateForRfq,
 }) => {
+  const t = useT();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
     templates[0]?.id || 'tpl-equipment-mfg'
@@ -368,7 +370,7 @@ export const EmailTemplateManagerView: React.FC<EmailTemplateManagerViewProps> =
                     title="删除此自定义模板"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    <span>删除</span>
+                    <span>{'Delete'}</span>
                   </button>
                 )}
                 {!activeTemplate?.isDefault && (

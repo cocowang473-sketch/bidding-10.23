@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useT } from '../i18n';
 import {
   X,
   Upload,
@@ -205,6 +206,7 @@ export const BidImportModal: React.FC<BidImportModalProps> = ({
   onClose,
   onImportSuccess,
 }) => {
+  const t = useT();
   const [uploadState, setUploadState] = useState<UploadState>('idle');
   const [fileName, setFileName] = useState<string>('');
   const [fileStructure, setFileStructure] = useState<ParsedFileNode[]>([]);

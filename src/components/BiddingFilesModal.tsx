@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Folder, FileText, ChevronRight, ChevronDown, File, Loader2, Info } from 'lucide-react';
 import { getProjectFiles, getFileContent, type BiddingFileNode } from '../utils/aivlApi';
 import { MOCK_BIDDING_FILE_TREES, getMockFileContent } from '../data/mockBiddingFiles';
+import { useT } from '../i18n';
 
 interface BiddingFilesModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const BiddingFilesModal: React.FC<BiddingFilesModalProps> = ({
   mockTenderId,
   projectName,
 }) => {
+  const t = useT();
   const isMockMode = !projectId && !!mockTenderId;
   const [fileTree, setFileTree] = useState<BiddingFileNode[]>([]);
   const [loading, setLoading] = useState(false);

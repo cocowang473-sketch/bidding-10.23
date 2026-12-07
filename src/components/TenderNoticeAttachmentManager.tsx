@@ -10,6 +10,7 @@ import { VariableValues, LanguageMode } from '../types/proposalVariables';
 import { INITIAL_PROPOSAL_SECTIONS } from '../data/mockProposalComponents';
 import { BilingualProposalExportModal } from './BilingualProposalExportModal';
 import { StructuredTenderExtractionMatrix } from './StructuredTenderExtractionMatrix';
+import { useT } from '../i18n';
 import {
   FolderArchive,
   Upload,
@@ -162,6 +163,7 @@ export const TenderNoticeAttachmentManager: React.FC<TenderNoticeAttachmentManag
   onClearVariableFilter,
   defaultTab,
 }) => {
+  const t = useT();
   // 顶层三主视图切换：
   // 'vault'  = 官方文件与变量档案库 (方块网格库，点进每个方块查看变量与处理相关文件)
   // 'matrix' = 基于三个核心Doc文件的结构化表单字段清单 (八大板块，绿色已提取 vs 待确认建议项)

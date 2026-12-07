@@ -16,6 +16,7 @@ import {
   ClipboardList,
   Briefcase,
 } from 'lucide-react';
+import { useT } from '../i18n';
 
 export type MainNavId =
   | 'projects-hub'
@@ -68,30 +69,32 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onOpenProductDoc,
   currentProjectName,
 }) => {
+  const t = useT();
+
   const navGroups: NavGroup[] = [
     {
-      groupTitle: '招标标段管理中心',
+      groupTitle: t('sidebar.groups.tenderManagement'),
       items: [
         {
           id: 'projects-hub',
-          label: '标段总览',
+          label: t('sidebar.items.projectsHub'),
           icon: Briefcase,
           badge: counts.totalProjects ? `${counts.totalProjects}` : undefined,
         },
       ],
     },
     {
-      groupTitle: '招标文件智能解读',
+      groupTitle: t('sidebar.groups.tenderParsing'),
       items: [
         {
           id: 'notice-analysis',
-          label: '招标公告分析台',
+          label: t('sidebar.items.noticeAnalysis'),
           icon: FileSearch,
           badge: counts.noticeFields ? `${counts.noticeFields}` : undefined,
         },
         {
           id: 'instructions-workbench',
-          label: '投标须知工作台',
+          label: t('sidebar.items.instructionsWorkbench'),
           icon: ClipboardList,
           badge:
             counts.instructionsTotal && counts.instructionsTotal > 0
@@ -101,56 +104,56 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       ],
     },
     {
-      groupTitle: '标书与组价作业流',
+      groupTitle: t('sidebar.groups.pricingWorkflow'),
       items: [
         {
           id: 'workbench-boq',
-          label: '智能组价台',
+          label: t('sidebar.items.workbenchBoq'),
           icon: Calculator,
         },
         {
           id: 'config',
-          label: '国际汇率与综合费率',
+          label: t('sidebar.items.config'),
           icon: Sliders,
         },
       ],
     },
     {
-      groupTitle: '工程物资与资产库',
+      groupTitle: t('sidebar.groups.resources'),
       items: [
         {
           id: 'dual-db-materials',
-          label: '工程物资与定额总库',
+          label: t('sidebar.items.dualDbMaterials'),
           icon: Database,
         },
         {
           id: 'dual-db-contracts',
-          label: '历史签单台账与导入',
+          label: t('sidebar.items.dualDbContracts'),
           icon: FolderArchive,
         },
         {
           id: 'dual-db-aliases',
-          label: '物料别名智能映射',
+          label: t('sidebar.items.dualDbAliases'),
           icon: Tag,
         },
       ],
     },
     {
-      groupTitle: '供应商询价与协同中心',
+      groupTitle: t('sidebar.groups.rfqCollab'),
       items: [
         {
           id: 'rfq-records',
-          label: '询价单跟踪与发函',
+          label: t('sidebar.items.rfqRecords'),
           icon: Mail,
         },
         {
           id: 'rfq-compare',
-          label: '多商报价横向比选',
+          label: t('sidebar.items.rfqCompare'),
           icon: ArrowUpDown,
         },
         {
           id: 'rfq-templates',
-          label: '询价邮件模板管理',
+          label: t('sidebar.items.rfqTemplates'),
           icon: Send,
         },
       ],
@@ -170,24 +173,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shadow-lg shrink-0 ring-1 ring-blue-400/20 overflow-hidden">
               <img
                 src="/iflytek.png"
-                alt="iFlytek Logo"
+                alt={t('sidebar.logo.alt')}
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="truncate">
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-white text-sm tracking-tight truncate">
-                  BidCraft · 招投标智能协同平台
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 truncate">招投标智能造价与供应链协同平台</p>
+              <span className="font-bold text-white text-sm tracking-tight truncate">
+                BidCraft
+              </span>
             </div>
           </div>
         ) : (
           <div className="mx-auto w-9 h-9 rounded-lg bg-white flex items-center justify-center shadow-lg ring-1 ring-blue-400/20 overflow-hidden">
             <img
               src="/iflytek.png"
-              alt="iFlytek Logo"
+              alt={t('sidebar.logo.alt')}
               className="w-full h-full object-contain"
             />
           </div>
@@ -283,11 +283,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           className={`w-full flex items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer text-xs ${
             isCollapsed ? 'p-2.5 justify-center' : 'px-2.5 py-1.5 justify-between'
           }`}
-          title={isCollapsed ? '展开左侧边栏 (260px)' : '收起左侧边栏为紧凑模式 (68px)'}
+          title={isCollapsed ? t('sidebar.tooltips.expand') : t('sidebar.tooltips.collapse')}
         >
           {!isCollapsed ? (
             <>
-              <span className="text-[11px] text-slate-400">收起侧边栏以宽屏展示</span>
+              <span className="text-[11px] text-slate-400">{t('sidebar.footer.collapseHint')}</span>
               <ChevronLeft className="w-4 h-4 text-slate-400" />
             </>
           ) : (

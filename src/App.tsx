@@ -65,8 +65,13 @@ import {
 import { TenderProject, TenderStage } from './types/tenderProject';
 import { INITIAL_TENDER_PROJECTS } from './data/mockTenderProjects';
 import { TenderProjectsHubView } from './components/TenderProjectsHubView';
+import { useT, useLanguage } from './i18n';
+import { zh, en } from './i18n/dict';
 
 export default function App() {
+  const t = useT();
+  const { locale } = useLanguage();
+
   // ========== 多标段管理状态 ==========
   const [tenderProjects, setTenderProjects] = useState<TenderProject[]>(INITIAL_TENDER_PROJECTS);
   const [activeTenderId, setActiveTenderId] = useState<string>(INITIAL_TENDER_PROJECTS[0].id);
@@ -82,7 +87,7 @@ export default function App() {
   const [historyList, setHistoryList] = useState<ChangeHistoryRecord[]>(INITIAL_CHANGE_HISTORY);
   const [isHistoryDrawerOpen, setIsHistoryDrawerOpen] = useState(false);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
-  const [lastSavedText, setLastSavedText] = useState('刚才');
+  const [lastSavedText, setLastSavedText] = useState(t('header.justNow'));
 
   // 记录变更并触发实时自动保存微动画
   const logChange = (record: Omit<ChangeHistoryRecord, 'id' | 'timestamp' | 'timeAgo'>) => {
@@ -93,14 +98,14 @@ export default function App() {
       ...record,
       id: `HIST-${Date.now().toString().slice(-5)}`,
       timestamp: `${dateStr} ${timeStr}`,
-      timeAgo: '刚才',
+      timeAgo: t('header.justNow'),
     };
 
     setHistoryList((prev) => [newEntry, ...prev]);
     setIsAutoSaving(true);
     setTimeout(() => {
       setIsAutoSaving(false);
-      setLastSavedText('刚才');
+      setLastSavedText(t('header.justNow'));
     }, 400);
   };
 
@@ -294,32 +299,28 @@ export default function App() {
 
   // 当前面包屑指示
   const currentBreadcrumb = (() => {
-    switch (currentNavId) {
-      case 'projects-hub':
-        return { group: '招标标段管理中心', item: '标段总览与解包中心' };
-      case 'notice-analysis':
-        return { group: '招标文件智能解读', item: '招标公告智能解读' };
-      case 'instructions-workbench':
-        return { group: '招标文件智能解读', item: '投标须知工作台' };
-      case 'workbench-boq':
-        return { group: '标书与组价作业流', item: '智能组价台' };
-      case 'dual-db-materials':
-        return { group: '工程物资与资产库', item: '工程物资与定额总库' };
-      case 'dual-db-contracts':
-        return { group: '工程物资与资产库', item: '历史签单台账与导入' };
-      case 'dual-db-aliases':
-        return { group: '工程物资与资产库', item: '物料别名智能映射' };
-      case 'rfq-records':
-        return { group: '供应商询价与协同中心', item: '询价单跟踪与发函' };
-      case 'rfq-compare':
-        return { group: '供应商询价与协同中心', item: '多商报价横向比选' };
-      case 'rfq-templates':
-        return { group: '供应商询价与协同中心', item: '询价邮件模板管理' };
-      case 'config':
-        return { group: '标书与组价作业流', item: '国际汇率与综合费率' };
-      default:
-        return { group: '工程智能组价平台', item: '组价工作台' };
-    }
+    const dict = locale === 'en' ? en : zh;
+
+    // 映射 navId 到字典 key
+    const breadcrumbKey = (() => {
+      if (currentNavId === 'projects-hub') return 'projectsHub';
+      if (currentNavId === 'notice-analysis') return 'noticeAnalysis';
+      if (currentNavId === 'instructions-workbench') return 'instructionsWorkbench';
+      if (currentNavId === 'workbench-boq') return 'workbenchBoq';
+      if (currentNavId === 'dual-db-materials') return 'dualDbMaterials';
+      if (currentNavId === 'dual-db-contracts') return 'dualDbContracts';
+      if (currentNavId === 'dual-db-aliases') return 'dualDbAliases';
+      if (currentNavId === 'rfq-records') return 'rfqRecords';
+      if (currentNavId === 'rfq-compare') return 'rfqCompare';
+      if (currentNavId === 'rfq-templates') return 'rfqTemplates';
+      if (currentNavId === 'config') return 'config';
+      return 'fallback';
+    })();
+
+    return dict.app.breadcrumbs[breadcrumbKey as keyof typeof dict.app.breadcrumbs] || {
+      group: 'BidCraft',
+      item: 'Workspace'
+    };
   })();
 
   // 左侧导航点击无缝跳转并切换深层子视图

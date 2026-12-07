@@ -21,6 +21,7 @@ import {
   ExternalLink,
   FolderOpen,
 } from 'lucide-react';
+import { useT } from '../i18n';
 
 interface TenderProjectsHubViewProps {
   tenders: TenderProject[];
@@ -37,6 +38,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
   onOpenCreateModal,
   onDeleteTender,
 }) => {
+  const t = useT();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'in_progress' | 'ready' | 'draft'>('all');
   const [filesModalOpen, setFilesModalOpen] = useState(false);
@@ -44,9 +46,6 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
 
   const handleOpenFilesModal = (tender: TenderProject, e: React.MouseEvent) => {
     e.stopPropagation();
-    // 无论是否关联后端项目都允许打开:
-    //   - 有 aivlProjectId: 走真实后端 API
-    //   - 无 aivlProjectId: 根据 tender.id 回退到 MOCK_BIDDING_FILE_TREES 中的模拟文件树
     setSelectedTenderForFiles(tender);
     setFilesModalOpen(true);
   };
@@ -84,11 +83,11 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                 <FolderArchive className="w-5 h-5" />
               </span>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-                海外投标标段分类管理中心
+                {t('tenderHub.title')}
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              统一管理投标项目全生命周期，从招标文件解析、投标须知配置到工程量清单组价
+              {t('tenderHub.subtitle')}
             </p>
           </div>
 
@@ -98,7 +97,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-all cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
-              <span>新建标段 (上传ZIP/立项)</span>
+              <span>{t('tenderHub.createBtn')}</span>
             </button>
           </div>
         </div>
@@ -106,30 +105,30 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
         {/* 核心指标微看板 */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-            <span className="text-xs text-slate-500 block">在手海外标段总数</span>
+            <span className="text-xs text-slate-500 block">{t('tenderHub.stats.total')}</span>
             <div className="text-xl font-bold font-mono text-slate-900 mt-0.5">
-              {tenders.length} <span className="text-xs font-normal text-slate-500">个工程标</span>
+              {tenders.length} <span className="text-xs font-normal text-slate-500">{t('tenderHub.stats.totalUnit')}</span>
             </div>
           </div>
 
           <div className="p-3 bg-emerald-50/50 rounded-lg border border-emerald-200">
-            <span className="text-xs text-emerald-800 block">正在组价测算标段</span>
+            <span className="text-xs text-emerald-800 block">{t('tenderHub.stats.pricing')}</span>
             <div className="text-xl font-bold font-mono text-emerald-700 mt-0.5">
-              {tenders.filter((t) => t.boqItems.length > 0).length} <span className="text-xs font-normal text-slate-500">个</span>
+              {tenders.filter((t) => t.boqItems.length > 0).length} <span className="text-xs font-normal text-slate-500">{t('tenderHub.stats.pricingUnit')}</span>
             </div>
           </div>
 
           <div className="p-3 bg-blue-50/50 rounded-lg border border-blue-200">
-            <span className="text-xs text-blue-800 block">已锁定标书变量总计</span>
+            <span className="text-xs text-blue-800 block">{t('tenderHub.stats.variables')}</span>
             <div className="text-xl font-bold font-mono text-blue-700 mt-0.5">
-              {tenders.reduce((sum, t) => sum + Object.keys(t.variableValues).length, 0)} <span className="text-xs font-normal text-slate-500">项</span>
+              {tenders.reduce((sum, t) => sum + Object.keys(t.variableValues).length, 0)} <span className="text-xs font-normal text-slate-500">{t('tenderHub.stats.variablesUnit')}</span>
             </div>
           </div>
 
           <div className="p-3 bg-amber-50/50 rounded-lg border border-amber-200">
-            <span className="text-xs text-amber-800 block">近 30 天内截标标段</span>
+            <span className="text-xs text-amber-800 block">{t('tenderHub.stats.nearDeadline')}</span>
             <div className="text-xl font-bold font-mono text-amber-800 mt-0.5">
-              {tenders.filter((t) => t.status !== 'submitted').length} <span className="text-xs font-normal text-slate-500">个在推</span>
+              {tenders.filter((t) => t.status !== 'submitted').length} <span className="text-xs font-normal text-slate-500">{t('tenderHub.stats.nearDeadlineUnit')}</span>
             </div>
           </div>
         </div>
@@ -143,7 +142,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="搜索标段名称、法文名称、招标编号、国别、业主..."
+            placeholder={t('tenderHub.search')}
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
         </div>
@@ -157,7 +156,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            全部标段 ({tenders.length})
+            {t('tenderHub.filters.all')} ({tenders.length})
           </button>
           <button
             onClick={() => setStatusFilter('in_progress')}
@@ -167,7 +166,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            组价测算中 ({tenders.filter((t) => t.status === 'in_progress').length})
+            {t('tenderHub.filters.inProgress')} ({tenders.filter((t) => t.status === 'in_progress').length})
           </button>
           <button
             onClick={() => setStatusFilter('ready')}
@@ -177,7 +176,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            变量已锁定 ({tenders.filter((t) => t.status === 'ready').length})
+            {t('tenderHub.filters.ready')} ({tenders.filter((t) => t.status === 'ready').length})
           </button>
           <button
             onClick={() => setStatusFilter('draft')}
@@ -187,26 +186,24 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            待上传原件 ({tenders.filter((t) => t.status === 'draft').length})
+            {t('tenderHub.filters.draft')} ({tenders.filter((t) => t.status === 'draft').length})
           </button>
         </div>
       </div>
 
-      {/* 标段卡片网格清单 */}
+      {/* 标段卡片列表 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filteredTenders.map((tender) => {
           const isActive = tender.id === activeTenderId;
-          const hasBoq = tender.boqItems.length > 0;
+          const attCount = tender.attachmentCount || 0;
           const varCount = Object.keys(tender.variableValues).length;
-          const attCount = tender.attachments.length;
+          const hasBoq = tender.boqItems.length > 0;
 
           return (
             <div
               key={tender.id}
-              className={`bg-white rounded-xl border transition-all flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-sm ${
-                isActive
-                  ? 'border-blue-600 ring-2 ring-blue-600/20 shadow-xs'
-                  : 'border-slate-200 hover:border-slate-300'
+              className={`bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden ${
+                isActive ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200'
               }`}
             >
               {/* 卡片头部 */}
@@ -221,12 +218,12 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                         {tender.country}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium text-[10px]">
-                        结算币种: {tender.currency}
+                        {t('tenderHub.card.currency')}: {tender.currency}
                       </span>
                       {isActive && (
                         <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold text-[10px] flex items-center gap-1">
                           <Check className="w-2.5 h-2.5" />
-                          当前作业标段
+                          {t('tenderHub.card.active')}
                         </span>
                       )}
                     </div>
@@ -234,7 +231,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                     <button
                       onClick={(e) => handleOpenFilesModal(tender, e)}
                       className="text-sm sm:text-base font-bold text-slate-900 mt-2 hover:text-blue-600 cursor-pointer line-clamp-1 text-left flex items-center gap-2 group transition-all"
-                      title="点击查看招标文件详情"
+                      title={t('tenderHub.card.viewFiles')}
                     >
                       {tender.name}
                       <FolderOpen className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
@@ -247,11 +244,11 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                     )}
 
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
-                      <span>业主: <strong className="text-slate-700">{tender.client}</strong></span>
+                      <span>{t('tenderHub.card.client')}: <strong className="text-slate-700">{tender.client}</strong></span>
                       <span className="text-slate-300">|</span>
                       <span className="flex items-center gap-1 text-amber-800 font-medium">
                         <Clock className="w-3.5 h-3.5 text-amber-600" />
-                        截标: {tender.deadline}
+                        {t('tenderHub.card.deadline')}: {tender.deadline}
                       </span>
                     </div>
                   </div>
@@ -259,12 +256,12 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                   {tenders.length > 1 && (
                     <button
                       onClick={() => {
-                        if (confirm(`确定要删除标段「${tender.name}」吗？`)) {
+                        if (confirm(t('tenderHub.card.deleteConfirm', { name: tender.name }))) {
                           onDeleteTender(tender.id);
                         }
                       }}
                       className="p-1.5 text-slate-300 hover:text-red-600 rounded cursor-pointer transition-colors"
-                      title="删除此标段"
+                      title={t('tenderHub.card.delete')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -275,7 +272,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
               {/* 标段作业流程模块 */}
               <div className="p-4 bg-white space-y-3">
                 <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                  作业流程：
+                  {t('tenderHub.card.workflow')}
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-xs">
@@ -285,14 +282,14 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                     className="p-2.5 rounded-lg border border-slate-200 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/50 cursor-pointer transition-all"
                   >
                     <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="font-semibold text-slate-700">1. 招标公告</span>
+                      <span className="font-semibold text-slate-700">{t('tenderHub.card.step1')}</span>
                       <FolderArchive className="w-3.5 h-3.5 text-blue-600" />
                     </div>
                     <div className="text-[11px] text-slate-500">
                       {attCount > 0 ? (
-                        <span className="text-emerald-700 font-medium">已归档 {attCount} 份原件</span>
+                        <span className="text-emerald-700 font-medium">{t('tenderHub.card.attachmentsDone', { count: attCount })}</span>
                       ) : (
-                        <span className="text-amber-700">待上传 ZIP</span>
+                        <span className="text-amber-700">{t('tenderHub.card.attachmentsPending')}</span>
                       )}
                     </div>
                   </div>
@@ -303,11 +300,11 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                     className="p-2.5 rounded-lg border border-slate-200 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/50 cursor-pointer transition-all"
                   >
                     <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="font-semibold text-slate-700">2. 投标须知</span>
+                      <span className="font-semibold text-slate-700">{t('tenderHub.card.step2')}</span>
                       <FileText className="w-3.5 h-3.5 text-blue-600" />
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      <span className="text-blue-700 font-medium">已锁定 {varCount} 项变量</span>
+                      <span className="text-blue-700 font-medium">{t('tenderHub.card.variablesLocked', { count: varCount })}</span>
                     </div>
                   </div>
 
@@ -317,14 +314,14 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
                     className="p-2.5 rounded-lg border border-slate-200 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/50 cursor-pointer transition-all"
                   >
                     <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="font-semibold text-slate-700">3. 清单组价</span>
+                      <span className="font-semibold text-slate-700">{t('tenderHub.card.step3')}</span>
                       <Calculator className="w-3.5 h-3.5 text-emerald-600" />
                     </div>
                     <div className="text-[11px] text-slate-500">
                       {hasBoq ? (
-                        <span className="text-emerald-700 font-medium">{tender.boqItems.length} 项已组价</span>
+                        <span className="text-emerald-700 font-medium">{t('tenderHub.card.boqDone', { count: tender.boqItems.length })}</span>
                       ) : (
-                        <span className="text-slate-400">待导入清单</span>
+                        <span className="text-slate-400">{t('tenderHub.card.boqPending')}</span>
                       )}
                     </div>
                   </div>
@@ -334,14 +331,14 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
               {/* 卡片底部操作栏 */}
               <div className="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
                 <span className="text-[11px] text-slate-400">
-                  更新于: {tender.updatedAt}
+                  {t('tenderHub.card.updatedAt')}: {tender.updatedAt}
                 </span>
 
                 <button
                   onClick={() => onSelectTender(tender.id)}
                   className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
                 >
-                  <span>进入此标工作台</span>
+                  <span>{t('tenderHub.card.enterWorkbench')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -350,7 +347,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
         })}
       </div>
 
-      {/* 招标文件详情弹窗 (支持真实后端项目 + 模拟数据回退) */}
+      {/* 招标文件详情弹窗 */}
       {selectedTenderForFiles && (
         <BiddingFilesModal
           isOpen={filesModalOpen}

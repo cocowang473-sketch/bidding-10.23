@@ -68,6 +68,7 @@ import {
 import { ProposalSection, VariableValues, LanguageMode } from '../types/proposalVariables';
 import { INITIAL_PROPOSAL_SECTIONS, INITIAL_VARIABLE_VALUES_FR } from '../data/mockProposalComponents';
 import { Attachment05LaborWorkbench } from './Attachment05LaborWorkbench';
+import { useT } from '../i18n';
 
 interface TenderInstructionAttachmentsWorkbenchProps {
   variableValues: VariableValues;
@@ -92,6 +93,7 @@ export const TenderInstructionAttachmentsWorkbench: React.FC<
   onUpdateSections,
   onNavigateToTalentHub,
 }) => {
+  const t = useT();
   // 当前选中的附件 ID (att-01 ~ att-09)
   const [selectedAttachmentId, setSelectedAttachmentId] = useState<string | null>('att-01');
 

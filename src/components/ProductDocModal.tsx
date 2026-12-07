@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { jsPDF } from 'jspdf';
+import { useT } from '../i18n';
 import {
   X,
   FileText,
@@ -28,6 +29,7 @@ interface ProductDocModalProps {
 }
 
 export const ProductDocModal: React.FC<ProductDocModalProps> = ({ isOpen, onClose }) => {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [activeSection, setActiveSection] = useState<'all' | 'arch' | 'features' | 'interaction' | 'calc'>('all');

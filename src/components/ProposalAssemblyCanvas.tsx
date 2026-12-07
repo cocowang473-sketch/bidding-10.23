@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { ProposalSection, VariableValues } from '../types/proposalVariables';
 import { VariableHighlighter } from './VariableHighlighter';
 import { VariableSidebar } from './VariableSidebar';
+import { useT } from '../i18n';
 import {
   FileText,
   CheckCircle2,
@@ -34,6 +35,7 @@ export const ProposalAssemblyCanvas: React.FC<ProposalAssemblyCanvasProps> = ({
   onUpdateVariable,
   onResetToDemoValues,
 }) => {
+  const t = useT();
   const [selectedSectionId, setSelectedSectionId] = useState<string>(
     sections[0]?.id || ''
   );

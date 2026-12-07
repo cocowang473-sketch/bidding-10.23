@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useT } from '../i18n';
 import {
   TrendingUp,
   Users,
@@ -44,6 +45,7 @@ export const Attachment05LaborWorkbench: React.FC<Attachment05LaborWorkbenchProp
   onUpdateLaborData,
   onNavigateToSchedule07,
 }) => {
+  const t = useT();
   // 当前子模块标签页
   const [activeTab, setActiveTab] = useState<'chart' | 'params' | 'matrix' | 'chinese' | 'mobilization'>('chart');
 

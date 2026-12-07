@@ -17,6 +17,7 @@ import {
   HelpCircle,
   X,
 } from 'lucide-react';
+import { useT } from '../i18n';
 
 interface MaterialAliasManagerViewProps {
   materials: MaterialComponent[];
@@ -27,6 +28,7 @@ export const MaterialAliasManagerView: React.FC<MaterialAliasManagerViewProps> =
   materials,
   onUpdateMaterials,
 }) => {
+  const t = useT();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [editingMaterialId, setEditingMaterialId] = useState<string | null>(null);
@@ -234,71 +236,73 @@ export const MaterialAliasManagerView: React.FC<MaterialAliasManagerViewProps> =
           </div>
         </div>
 
-        {/* 智能别名匹配实验室 (实时语义测试沙盒) */}
-        <div className="mt-4 p-4 bg-slate-900 text-white rounded-xl shadow-md space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-bold text-slate-200">
-                智能别名映射实时实验室 (Semantic Match Sandbox)
+        {/* 智能别名匹配实验室 (实时语义测试沙盒) —— 已隐藏 */}
+        {false && (
+          <div className="mt-4 p-4 bg-slate-900 text-white rounded-xl shadow-md space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-400" />
+                <span className="text-xs font-bold text-slate-200">
+                  智能别名映射实时实验室 (Semantic Match Sandbox)
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400">
+                输入任意招标描述，即刻检验当前别名映射字典匹配效果
               </span>
             </div>
-            <span className="text-[11px] text-slate-400">
-              输入任意招标描述，即刻检验当前别名映射字典匹配效果
-            </span>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <div className="md:col-span-6">
-              <label className="text-[11px] text-slate-400 block mb-1">
-                测试输入：招标清单物资名称或外文描述
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={testQuery}
-                  onChange={(e) => setTestQuery(e.target.value)}
-                  placeholder="如: Coffret divisionnaire, ATS双电源转换箱, 接地铜网..."
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 font-mono focus:border-blue-500 focus:outline-hidden"
-                />
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div className="md:col-span-6">
+                <label className="text-[11px] text-slate-400 block mb-1">
+                  测试输入：招标清单物资名称或外文描述
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={testQuery}
+                    onChange={(e) => setTestQuery(e.target.value)}
+                    placeholder="如: Coffret divisionnaire, ATS双电源转换箱, 接地铜网..."
+                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 font-mono focus:border-blue-500 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-6 bg-slate-800/80 p-3 rounded-lg border border-slate-700 text-xs space-y-1">
+                {matchResult?.matchedMaterial ? (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-emerald-400 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        命中标准库物资：{matchResult.matchedMaterial.standardNameZh}
+                      </span>
+                      <span className="font-mono font-bold text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+                        匹配置信度: {matchResult.score}%
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-300 flex items-center justify-between">
+                      <span>
+                        标准代码: {matchResult.matchedMaterial.code} (
+                        {matchResult.matchedMaterial.standardNameFr})
+                      </span>
+                      <span className="font-mono text-slate-300">
+                        基准单价: {matchResult.matchedMaterial.basePrice}{' '}
+                        {matchResult.matchedMaterial.currency}
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 pt-0.5 border-t border-slate-700/60">
+                      触发规则: {matchResult.reason}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-amber-400 text-[11px] py-1 flex items-center gap-1.5">
+                    <HelpCircle className="w-4 h-4 shrink-0" />
+                    <span>{matchResult?.reason}</span>
+                  </div>
+                )}
               </div>
             </div>
-
-            <div className="md:col-span-6 bg-slate-800/80 p-3 rounded-lg border border-slate-700 text-xs space-y-1">
-              {matchResult?.matchedMaterial ? (
-                <>
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      命中标准库物资：{matchResult.matchedMaterial.standardNameZh}
-                    </span>
-                    <span className="font-mono font-bold text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
-                      匹配置信度: {matchResult.score}%
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-300 flex items-center justify-between">
-                    <span>
-                      标准代码: {matchResult.matchedMaterial.code} (
-                      {matchResult.matchedMaterial.standardNameFr})
-                    </span>
-                    <span className="font-mono text-slate-300">
-                      基准单价: {matchResult.matchedMaterial.basePrice}{' '}
-                      {matchResult.matchedMaterial.currency}
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-slate-400 pt-0.5 border-t border-slate-700/60">
-                    触发规则: {matchResult.reason}
-                  </div>
-                </>
-              ) : (
-                <div className="text-amber-400 text-[11px] py-1 flex items-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 shrink-0" />
-                  <span>{matchResult?.reason}</span>
-                </div>
-              )}
-            </div>
           </div>
-        </div>
+        )}
 
         {/* 筛选与搜索条 */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-150 mt-4">

@@ -44,6 +44,7 @@ import {
   INITIAL_EXTRACTION_FIELDS,
 } from '../types/structuredTenderExtraction';
 import { LanguageMode } from '../types/proposalVariables';
+import { useT } from '../i18n';
 
 interface StructuredTenderExtractionMatrixProps {
   initialFields?: ExtractionFieldItem[];
@@ -68,6 +69,7 @@ export const StructuredTenderExtractionMatrix: React.FC<
   onJumpToVariable,
   onJumpToBoq,
 }) => {
+  const t = useT();
   const [fields, setFields] = useState<ExtractionFieldItem[]>(initialFields);
   // 严格按板块选择：默认选中第一板块「项目基本信息」，点击任一板块仅展示该板块对应的专属内容
   const [selectedCategory, setSelectedCategory] = useState<ExtractionCategoryKey>('project');
@@ -160,7 +162,7 @@ export const StructuredTenderExtractionMatrix: React.FC<
             ...f,
             status: 'extracted',
             value: newVal,
-            confirmedBy: '造价项目经理 (已人工复核确认)',
+            confirmedBy: t('matrix.confirmedByManager'),
             confirmedAt: new Date().toLocaleTimeString('zh-CN', {
               hour: '2-digit',
               minute: '2-digit',
@@ -199,7 +201,7 @@ export const StructuredTenderExtractionMatrix: React.FC<
             ...f,
             value: editValueDraft,
             status: 'extracted',
-            confirmedBy: '造价项目经理 (手动修订)',
+            confirmedBy: t('matrix.confirmedByManagerManual'),
             confirmedAt: new Date().toLocaleTimeString('zh-CN', {
               hour: '2-digit',
               minute: '2-digit',
@@ -225,7 +227,7 @@ export const StructuredTenderExtractionMatrix: React.FC<
             ...f,
             status: 'extracted',
             value: newVal,
-            confirmedBy: '造价项目经理 (板块批量核验采纳)',
+            confirmedBy: t('matrix.confirmedByBatch'),
             confirmedAt: new Date().toLocaleTimeString('zh-CN', {
               hour: '2-digit',
               minute: '2-digit',
@@ -310,11 +312,11 @@ export const StructuredTenderExtractionMatrix: React.FC<
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-slate-900 tracking-tight">
-                招标文件八大板块结构化提取清单
+                {t('matrix.title')}
               </h2>
             </div>
             <p className="text-[11px] text-slate-500">
-              点击左侧专属板块查看对应提取内容 · 点击数据源出处可精确定位原文文档与段落
+              {t('matrix.subtitle')}
             </p>
           </div>
         </div>
@@ -369,7 +371,7 @@ export const StructuredTenderExtractionMatrix: React.FC<
               className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>导出填好的标书</span>
+              <span>{t('matrix.exportReport')}</span>
             </button>
           )}
 
@@ -378,9 +380,9 @@ export const StructuredTenderExtractionMatrix: React.FC<
               type="button"
               onClick={onNavigateToInstructions}
               className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-              title="进入下一步：投标须知附件编制"
+              title={t('matrix.goToInstructions')}
             >
-              <span>进入投标须知</span>
+              <span>{t('matrix.goToInstructions')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -409,9 +411,9 @@ export const StructuredTenderExtractionMatrix: React.FC<
                 </span>
                 <div>
                   <h4 className="text-xs font-bold text-slate-900 tracking-tight">
-                    八大业务板块
+                    {t('matrix.eightCategories')}
                   </h4>
-                  <p className="text-[10px] text-slate-500">点击板块切换专属参数列表</p>
+                  <p className="text-[10px] text-slate-500">{t('matrix.clickToSwitch')}</p>
                 </div>
               </div>
             ) : (
@@ -424,7 +426,7 @@ export const StructuredTenderExtractionMatrix: React.FC<
               type="button"
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
               className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded transition-colors cursor-pointer"
-              title={isSidebarCollapsed ? '展开八大板块侧边栏' : '收起侧边栏'}
+              title={isSidebarCollapsed ? t('matrix.expandSidebar') : t('matrix.collapseSidebar')}
             >
               {isSidebarCollapsed ? (
                 <ChevronRight className="w-4 h-4" />

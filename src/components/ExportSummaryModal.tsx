@@ -3,6 +3,7 @@ import { BoqItem, GlobalPricingParams } from '../types/pricing';
 import { ProposalSection, VariableValues } from '../types/proposalVariables';
 import { X, Download, Copy, Check, FileSpreadsheet, FileText, Layers } from 'lucide-react';
 import { NoticeAnalysisResult, InstructionsRecord } from '../types/bidding';
+import { useT } from '../i18n';
 
 interface ExportSummaryModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
   instructionsRecord = null,
   onClose,
 }) => {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<
     'boq' | 'proposal' | 'notice-summary' | 'instructions-summary'
   >('boq');
@@ -35,14 +37,13 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
   const totalBidAmountDzd = items.reduce((sum, item) => sum + item.totalPriceDzd, 0);
   const totalDirectCostDzd = items.reduce((sum, item) => sum + item.directCostDzd * item.quantity, 0);
 
-  // 生成替换变量后的完整标书
   const getFullResolvedProposalText = () => {
     return proposalSections
       .map((sec, idx) => {
         const resolvedBody = sec.templateContent.replace(/\[([^\]]+)\]/g, (_, key) => {
           return variableValues[key] || `[${key}]`;
         });
-        return `第 ${idx + 1} 章节：${sec.title}\n\n${resolvedBody}\n\n${'='.repeat(40)}\n`;
+        return `${t('modals.export.chapterPrefix' as any) || 'Chapter'} ${idx + 1}: ${sec.title}\n\n${resolvedBody}\n\n${'='.repeat(40)}\n`;
       })
       .join('\n');
   };
@@ -60,7 +61,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', '宏远国际_完整投标文件条款.txt');
+    link.setAttribute('download', 'Bid_Proposal_Complete.txt');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -68,21 +69,21 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
 
   const handleCopyCsv = () => {
     const headers = [
-      '序号',
-      '中文名称',
-      '法语名称',
-      '规格型号',
-      '单位',
-      '工程量',
-      '人工定额工日',
-      '安装费小计(DZD)',
-      '主材原币单价',
-      '币种',
-      '产地',
-      '关税状态',
-      '主材折算费(DZD)',
-      '综合单价(DZD)',
-      '综合合价(DZD)',
+      t('workbench.table.itemNo'),
+      t('modals.export.nameZh' as any) || 'Name (ZH)',
+      t('modals.export.nameFr' as any) || 'Name (FR)',
+      t('workbench.table.spec'),
+      t('workbench.table.unit'),
+      t('workbench.table.quantity'),
+      t('config.labor.unit'),
+      t('modals.export.installCost' as any) || 'Install Cost (DZD)',
+      t('modals.export.materialPrice' as any) || 'Material Price (orig)',
+      t('modals.itemDetail.currency' as any) || 'Currency',
+      t('modals.itemDetail.origin' as any) || 'Origin',
+      t('modals.export.tariffStatus' as any) || 'Tariff',
+      t('modals.export.materialCost' as any) || 'Material Cost (DZD)',
+      t('workbench.table.unitPrice'),
+      t('workbench.table.totalPrice'),
     ];
 
     const rows = items.map((i) => [
@@ -97,7 +98,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
       i.materialPriceOriginal,
       i.materialCurrency,
       i.materialOrigin,
-      i.applyTariff ? '+30%关税' : '免关税',
+      i.applyTariff ? '+30%' : (t('config.exchange.tariffNote') || 'Exempt'),
       i.materialCostDzd,
       i.unitPriceDzd,
       i.totalPriceDzd,
@@ -111,21 +112,21 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
 
   const handleDownloadCsv = () => {
     const headers = [
-      '序号',
-      '中文名称',
-      '法语名称',
-      '规格型号',
-      '单位',
-      '工程量',
-      '人工定额工日',
-      '安装费小计(DZD)',
-      '主材原币单价',
-      '币种',
-      '产地',
-      '关税状态',
-      '主材折算费(DZD)',
-      '综合单价(DZD)',
-      '综合合价(DZD)',
+      t('workbench.table.itemNo'),
+      t('modals.export.nameZh' as any) || 'Name (ZH)',
+      t('modals.export.nameFr' as any) || 'Name (FR)',
+      t('workbench.table.spec'),
+      t('workbench.table.unit'),
+      t('workbench.table.quantity'),
+      t('config.labor.unit'),
+      t('modals.export.installCost' as any) || 'Install Cost (DZD)',
+      t('modals.export.materialPrice' as any) || 'Material Price (orig)',
+      t('modals.itemDetail.currency' as any) || 'Currency',
+      t('modals.itemDetail.origin' as any) || 'Origin',
+      t('modals.export.tariffStatus' as any) || 'Tariff',
+      t('modals.export.materialCost' as any) || 'Material Cost (DZD)',
+      t('workbench.table.unitPrice'),
+      t('workbench.table.totalPrice'),
     ];
 
     const rows = items.map((i) => [
@@ -140,18 +141,18 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
       i.materialPriceOriginal,
       i.materialCurrency,
       i.materialOrigin,
-      i.applyTariff ? '+30%关税' : '免关税',
+      i.applyTariff ? '+30%' : (t('config.exchange.tariffNote') || 'Exempt'),
       i.materialCostDzd,
       i.unitPriceDzd,
       i.totalPriceDzd,
     ]);
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent = '﻿' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', '宏远国际_Phoenix智慧医疗综合体_CFO量单报价汇总表.csv');
+    link.setAttribute('download', 'BOQ_Pricing_Summary_Export.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -164,7 +165,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-blue-700" />
             <h3 className="text-sm font-bold text-slate-900">
-              投标文件综合成果导出 (阿尔及利亚 Phoenix 智慧医疗综合体项目)
+              {t('modals.export.title' as any) || 'Bid Document Export (Phoenix Medical Complex)'}
             </h3>
           </div>
           <button
@@ -175,8 +176,8 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
           </button>
         </div>
 
-        {/* 导出类型选择 */}
-        <div className="px-6 pt-4 flex items-center gap-2">
+        {/* Tab Selector */}
+        <div className="px-6 pt-4 flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setActiveTab('boq')}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -186,7 +187,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
             }`}
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-blue-700" />
-            <span>1. CFO 量单双库报价表 (CSV/Excel)</span>
+            <span>{t('modals.export.tab1' as any) || '1. BOQ Pricing Table (CSV/Excel)'}</span>
           </button>
 
           <button
@@ -198,7 +199,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
             }`}
           >
             <FileText className="w-3.5 h-3.5 text-blue-700" />
-            <span>2. 标书条款正文 (含变量替换)</span>
+            <span>{t('modals.export.tab2' as any) || '2. Proposal Text (w/ Variables)'}</span>
           </button>
 
           {noticeAnalysis && (
@@ -211,7 +212,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5 text-sky-700" />
-              <span>3. 招标公告解读摘要</span>
+              <span>{t('modals.export.tab3' as any) || '3. Notice Analysis Summary'}</span>
             </button>
           )}
 
@@ -225,20 +226,21 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
               }`}
             >
               <Layers className="w-3.5 h-3.5 text-indigo-700" />
-              <span>4. 投标须知与附件清单</span>
+              <span>{t('modals.export.tab4' as any) || '4. Instructions & Attachments'}</span>
             </button>
           )}
         </div>
 
+        {/* Tab Content */}
         {activeTab === 'boq' && (
           <div className="p-6 space-y-4">
             <div className="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
               <div>
-                <span className="text-slate-500 block">清单总项数</span>
-                <span className="text-base font-bold text-slate-900">{items.length} 项</span>
+                <span className="text-slate-500 block">{t('modals.export.totalItems' as any) || 'Total Items'}</span>
+                <span className="text-base font-bold text-slate-900">{items.length} {t('modals.export.items' as any) || 'items'}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">标书总报价 (含10%管理费)</span>
+                <span className="text-slate-500 block">{t('workbench.stats.totalBidAmount')}</span>
                 <span className="text-base font-bold text-blue-700 font-mono tabular-nums">
                   {totalBidAmountDzd.toLocaleString()} DZD
                 </span>
@@ -246,8 +248,8 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
             </div>
 
             <div className="border border-slate-200 rounded-lg overflow-hidden p-3 bg-white space-y-1 text-slate-600">
-              <p>• 包含人工定额工日、固定基数 ({globalParams.laborBaseRate} DZD)、辅材及机械系数</p>
-              <p>• 包含主材采购单价、币种折算、中国原产地 30% 关税核算明细</p>
+              <p>• {t('modals.export.includesLaborNorms' as any) || 'Includes labor norms, base rate, aux & machinery coefficients'} ({globalParams.laborBaseRate} DZD)</p>
+              <p>• {t('modals.export.includesMaterialFX' as any) || 'Includes material pricing, FX conversion, 30% tariff for CNY origin'}</p>
             </div>
           </div>
         )}
@@ -256,10 +258,10 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
           <div className="p-6 space-y-3">
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
               <span className="font-semibold text-slate-800 block mb-1">
-                已装配章节 ({proposalSections.length} 个核心条款):
+                {t('modals.export.assembledChapters' as any, { count: proposalSections.length }) || `Assembled ${proposalSections.length} chapters`}:
               </span>
               <p className="text-slate-600">
-                已将侧边栏填入的 <code className="font-mono text-blue-800 font-semibold">[项目名称]</code>、<code className="font-mono text-blue-800 font-semibold">[投标截止日期]</code> 等所有变量完整嵌入正文中。
+                {t('modals.export.variablesResolved' as any) || 'All variables have been resolved and embedded in the full text.'}
               </p>
             </div>
 
@@ -273,12 +275,11 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
           <div className="p-6 space-y-3 text-xs text-slate-700">
             <div className="p-3 bg-sky-50 rounded-lg border border-sky-200">
               <span className="font-semibold text-slate-800 block mb-1">
-                公告字段 {noticeAnalysis.fields?.length ?? 0} 项,原子要求{' '}
-                {noticeAnalysis.atomic_requirements?.length ?? 0} 条,待确认{' '}
-                {noticeAnalysis.open_questions?.length ?? 0} 条
+                {t('modals.export.noticeStats' as any) ||
+                  `${noticeAnalysis.fields?.length ?? 0} fields, ${noticeAnalysis.atomic_requirements?.length ?? 0} requirements, ${noticeAnalysis.open_questions?.length ?? 0} pending`}
               </span>
               <p className="text-slate-600">
-                模板:{noticeAnalysis.template_mode === 'llm_general' ? '通用字段模板' : '基础绿字段模板'}
+                {t('modals.export.templateMode' as any) || 'Template'}: {noticeAnalysis.template_mode === 'llm_general' ? (t('modals.export.generalTemplate' as any) || 'General fields') : (t('modals.export.basicTemplate' as any) || 'Basic fields')}
               </p>
             </div>
             <div className="max-h-64 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-white space-y-1.5">
@@ -287,7 +288,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
                   <span className="text-slate-500">{f.label || f.key}</span>
                   <span className="text-slate-900 font-medium break-words">
                     {f.missing || !f.value ? (
-                      <span className="text-amber-600">待补齐</span>
+                      <span className="text-amber-600">{t('modals.export.pending' as any) || 'Pending'}</span>
                     ) : (
                       f.value
                     )}
@@ -302,8 +303,8 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
           <div className="p-6 space-y-3 text-xs text-slate-700">
             <div className="p-3 bg-indigo-50 rounded-lg border border-indigo-200">
               <span className="font-semibold text-slate-800 block mb-1">
-                附件 {instructionsRecord.result.attachments.length} 份,已完成{' '}
-                {instructionsRecord.result.attachments.filter((a) => a.status === 'done').length} 份
+                {t('modals.export.attachmentStats' as any) ||
+                  `${instructionsRecord.result.attachments.length} attachments, ${instructionsRecord.result.attachments.filter((a) => a.status === 'done').length} completed`}
               </span>
               {instructionsRecord.result.instruction_brief?.summary && (
                 <p className="text-slate-600 line-clamp-3">
@@ -323,15 +324,16 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
           </div>
         )}
 
+        {/* Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-150 flex items-center justify-between">
           <span className="text-slate-500">
             {activeTab === 'boq'
-              ? '格式:UTF-8 带 BOM CSV'
+              ? (t('modals.export.formatCSV' as any) || 'Format: UTF-8 with BOM CSV')
               : activeTab === 'proposal'
-              ? '格式:纯文本文档 / 正式送审条款'
+              ? (t('modals.export.formatTXT' as any) || 'Format: Plain text / Official proposal')
               : activeTab === 'notice-summary'
-              ? '摘要仅用于浏览;详细字段请在"招标公告智能解读"视图查看'
-              : '摘要仅用于浏览;附件编制请在"投标须知工作台"视图完成'}
+              ? (t('modals.export.noticeSummaryHint' as any) || 'Summary for preview; details in Notice Analysis view')
+              : (t('modals.export.instructionsSummaryHint' as any) || 'Summary for preview; editing in Instructions Workbench')}
           </span>
 
           {(activeTab === 'boq' || activeTab === 'proposal') && (
@@ -341,7 +343,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
                 className="px-3 py-1.5 border border-slate-300 rounded bg-white hover:bg-slate-50 transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? '已复制到剪贴板' : '复制数据文本'}</span>
+                <span>{copied ? (t('modals.export.copied' as any) || 'Copied to clipboard') : (t('modals.export.copyData' as any) || 'Copy Data')}</span>
               </button>
 
               <button
@@ -349,7 +351,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
                 className="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded font-medium transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{activeTab === 'boq' ? '下载 CSV 报表' : '下载标书文本'}</span>
+                <span>{activeTab === 'boq' ? (t('modals.export.downloadCSV' as any) || 'Download CSV') : (t('modals.export.downloadTXT' as any) || 'Download Text')}</span>
               </button>
             </div>
           )}

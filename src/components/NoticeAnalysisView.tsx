@@ -26,6 +26,7 @@ import {
 } from '../types/bidding';
 import { NOTICE_SECTION_LABEL } from '../utils/aivlAdapters';
 import { FieldGroupCard } from './FieldGroupCard';
+import { useT } from '../i18n';
 
 interface NoticeAnalysisViewProps {
   project: AivlProject | null;
@@ -48,6 +49,7 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
   onWriteToVariables,
   onResetProject,
 }) => {
+  const t = useT();
   const [mode, setMode] = useState<NoticeTemplateMode>(
     (result?.template_mode as NoticeTemplateMode) || 'green_template'
   );
@@ -64,12 +66,12 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
       const sectionTitle =
         f.section_title ||
         NOTICE_SECTION_LABEL[sectionKey] ||
-        (sectionKey === 'other' ? '其他字段' : sectionKey);
+        (sectionKey === 'other' ? (t('notice.otherFields' as any) || 'Other Fields') : sectionKey);
       if (!map.has(sectionKey)) map.set(sectionKey, { title: sectionTitle, fields: [] });
       map.get(sectionKey)!.fields.push(f);
     }
     return Array.from(map.values());
-  }, [result]);
+  }, [result, t]);
 
   const totalFields = result?.fields?.length || 0;
   const missingCount = result?.fields?.filter((f) => f.missing || !f.value).length || 0;
@@ -89,26 +91,28 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
       onResultChange(res);
       if (res.template_mode) setMode(res.template_mode as NoticeTemplateMode);
     } catch (e) {
-      setRunError(e instanceof AivlApiError ? e.message : (e as Error).message || '分析失败');
+      setRunError(e instanceof AivlApiError ? e.message : (e as Error).message || (t('notice.analysisFailed' as any) || 'Analysis failed'));
     } finally {
       setRunning(false);
     }
   };
 
-  // —— 空态:还没导入 ZIP ——
+  // Empty state: No ZIP imported yet
   if (!project) {
     return (
       <div className="space-y-4">
-        {backendAlert && <BackendBanner message={backendAlert} />}
+        {backendAlert && <BackendBanner message={backendAlert} t={t} />}
         <div className="bg-white rounded-xl border border-slate-200 p-10 flex flex-col items-center gap-4 text-center shadow-sm">
           <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center">
             <FileSearch className="w-7 h-7 text-blue-600" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">招标公告智能解读</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              {t('notice.title' as any) || 'Tender Notice AI Analysis'}
+            </h2>
             <p className="mt-1 text-sm text-slate-500 max-w-md">
-              导入机电分包招标文件 ZIP,系统将基于绿模板或通用模板自动抽取 20+ 结构化字段,
-              并把结果一键回填到标书变量库。
+              {t('notice.subtitle' as any) ||
+                'Import M&E tender ZIP. System will auto-extract 20+ structured fields using green template or general template, and sync to bid variables.'}
             </p>
           </div>
           <button
@@ -116,7 +120,7 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm"
           >
             <Upload className="w-4 h-4" />
-            导入招标文件 ZIP
+            {t('notice.importZip' as any) || 'Import Tender ZIP'}
           </button>
         </div>
       </div>
@@ -125,9 +129,9 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {backendAlert && <BackendBanner message={backendAlert} />}
+      {backendAlert && <BackendBanner message={backendAlert} t={t} />}
 
-      {/* 顶部:标段上下文 + 模板切换 + 操作区 */}
+      {/* Top: Context + Template Switcher + Actions */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-5 py-4 flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3 min-w-0">
@@ -145,21 +149,21 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
                 {result ? (
                   <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <CheckCircle2 className="w-3 h-3" />
-                    已分析 · {filledCount}/{totalFields} 字段
-                    {missingCount > 0 && ` · 待补齐 ${missingCount}`}
+                    {t('notice.analyzed' as any) || 'Analyzed'} · {filledCount}/{totalFields} {t('notice.fields' as any) || 'fields'}
+                    {missingCount > 0 && ` · ${t('notice.pending' as any) || 'Pending'} ${missingCount}`}
                   </span>
                 ) : (
                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                    待分析
+                    {t('notice.pending' as any) || 'Pending analysis'}
                   </span>
                 )}
               </div>
               <div className="mt-1 text-[11px] text-slate-500 truncate">
                 {zipFileName
-                  ? `已导入 ${zipFileName}`
+                  ? `${t('notice.imported' as any) || 'Imported'} ${zipFileName}`
                   : result?.source
-                  ? `公告原文:${result.source}`
-                  : '尚未导入 ZIP(项目创建自上一次会话)'}
+                  ? `${t('notice.source' as any) || 'Notice source'}: ${result.source}`
+                  : (t('notice.noZipYet' as any) || 'No ZIP imported yet (project from previous session)')}
               </div>
             </div>
           </div>
@@ -168,26 +172,26 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
             <button
               onClick={onRequestImport}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-              title="重新导入或切换招标 ZIP"
+              title={t('notice.reimportHint' as any) || 'Re-import or switch tender ZIP'}
             >
               <Upload className="w-3.5 h-3.5" />
-              重新导入
+              {t('notice.reimport' as any) || 'Re-import'}
             </button>
             <button
               onClick={() => {
-                if (window.confirm('确认清除当前项目?本地保存的 projectId 将被移除,但后端项目保留。')) {
+                if (window.confirm(t('notice.clearConfirm' as any) || 'Confirm clear current project? Local projectId will be removed, but backend project retained.')) {
                   onResetProject();
                 }
               }}
               className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-500"
-              title="清除当前项目绑定"
+              title={t('notice.clearProject' as any) || 'Clear current project binding'}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* 模板切换 + 关键词 + 开始分析 */}
+        {/* Template Switcher + Keywords + Start Analysis */}
         <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
@@ -195,42 +199,46 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
                 active={mode === 'green_template'}
                 disabled={locked}
                 onClick={() => setMode('green_template')}
-                label="基础模板"
-                hint="与解读表绿字段对齐"
+                label={t('notice.greenTemplate' as any) || 'Green Template'}
+                hint={t('notice.greenTemplateHint' as any) || 'M&E MEP standard green template (20+ fields)'}
               />
               <ModeButton
                 active={mode === 'llm_general'}
                 disabled={locked}
                 onClick={() => setMode('llm_general')}
-                label="通用字段模板"
-                hint="LLM 20 通用字段"
+                label={t('notice.generalTemplate' as any) || 'General Fields'}
+                hint={t('notice.generalTemplateHint' as any) || 'LLM general extraction (basic fields)'}
               />
             </div>
-            {locked && (
-              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded text-slate-500 bg-slate-100 border border-slate-200">
-                <Lock className="w-3 h-3" />
-                已锁定
-              </span>
-            )}
-            <div className="flex items-center gap-1.5">
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500 shrink-0">{t('notice.keywords' as any) || 'Focus keywords'}:</span>
               <input
                 type="text"
-                placeholder="聚焦关键词(可选,逗号分隔)"
+                disabled={locked}
                 value={focusKeywords}
                 onChange={(e) => setFocusKeywords(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200 bg-white w-56"
+                placeholder={t('notice.keywordsPlaceholder' as any) || 'e.g., photovoltaic, intelligent, BIM'}
+                className="px-2.5 py-1 border border-slate-200 rounded text-xs bg-white min-w-[180px] disabled:bg-slate-100 disabled:text-slate-400"
               />
             </div>
+
+            {locked && (
+              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600">
+                <Lock className="w-3 h-3" />
+                {t('notice.locked' as any) || 'Template locked'}
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {result && (
               <button
                 onClick={() => onWriteToVariables(result)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
               >
                 <Variable className="w-3.5 h-3.5" />
-                一键回填标书变量
+                {t('notice.syncToVariables' as any) || 'Sync to Bid Variables'}
               </button>
             )}
             <button
@@ -245,7 +253,7 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
               ) : (
                 <Sparkles className="w-3.5 h-3.5" />
               )}
-              {running ? '分析中...' : result ? '重新分析' : '开始分析'}
+              {running ? (t('notice.analyzing' as any) || 'Analyzing...') : result ? (t('notice.reanalyze' as any) || 'Re-analyze') : (t('notice.startAnalysis' as any) || 'Start Analysis')}
             </button>
           </div>
         </div>
@@ -254,29 +262,31 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
           <div className="px-5 py-2.5 border-t border-rose-200 bg-rose-50 text-xs text-rose-700 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span className="min-w-0">
-              <span className="font-semibold">分析失败:</span> {runError}
+              <span className="font-semibold">{t('notice.analysisFailed' as any) || 'Analysis failed'}:</span> {runError}
             </span>
           </div>
         )}
       </div>
 
-      {/* 没有分析结果时的占位 */}
+      {/* Placeholder when no result */}
       {!result && !running && (
         <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 flex flex-col items-center gap-3 text-center text-slate-500">
           <Sparkles className="w-8 h-8 text-slate-300" />
           <div className="text-sm">
-            点击右上「开始分析」,后端将调用大模型解析招标通告 .doc 原文并抽取结构化字段。
+            {t('notice.noResultHint' as any) ||
+              'Click "Start Analysis" above. Backend will invoke LLM to parse tender notice .doc and extract structured fields.'}
           </div>
         </div>
       )}
 
-      {/* 主体双栏 */}
+      {/* Main Two-Column Layout */}
       {result && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 space-y-4">
             {grouped.length === 0 ? (
               <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-                后端未返回字段(可能是文档未命中模板,尝试切换"通用字段模板"重新分析)
+                {t('notice.noFieldsReturned' as any) ||
+                  'Backend returned no fields (document might not match template, try switching to "General Fields" and re-analyze)'}
               </div>
             ) : (
               grouped.map((g) => <FieldGroupCard key={g.title} title={g.title} fields={g.fields} />)
@@ -284,13 +294,13 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
           </div>
 
           <div className="space-y-4">
-            {/* 关键词命中 */}
+            {/* Keyword Hits */}
             {result.focus_hits && result.focus_hits.length > 0 && (
               <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
                 <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
                   <Target className="w-3.5 h-3.5 text-blue-600" />
                   <h3 className="text-xs font-bold text-slate-700 tracking-wide uppercase">
-                    关注关键词命中 · {result.focus_hits.length}
+                    {t('notice.keywordHits' as any) || 'Focus Keyword Hits'} · {result.focus_hits.length}
                   </h3>
                 </div>
                 <ul className="p-3 space-y-2">
@@ -306,13 +316,13 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
               </div>
             )}
 
-            {/* 原子要求 */}
+            {/* Atomic Requirements */}
             {result.atomic_requirements && result.atomic_requirements.length > 0 && (
               <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
                 <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   <h3 className="text-xs font-bold text-slate-700 tracking-wide uppercase">
-                    原子要求 · {result.atomic_requirements.length}
+                    {t('notice.atomicRequirements' as any) || 'Atomic Requirements'} · {result.atomic_requirements.length}
                   </h3>
                 </div>
                 <ul className="p-3 space-y-2">
@@ -324,7 +334,7 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
                       <div className="text-slate-900 leading-relaxed">{a.text}</div>
                       {a.evidence && (
                         <div className="mt-1 text-[10px] text-slate-400 italic line-clamp-2">
-                          证据:{a.evidence}
+                          {t('notice.evidence' as any) || 'Evidence'}: {a.evidence}
                         </div>
                       )}
                       {a.category && (
@@ -338,13 +348,13 @@ export const NoticeAnalysisView: React.FC<NoticeAnalysisViewProps> = ({
               </div>
             )}
 
-            {/* 待确认问题 */}
+            {/* Open Questions */}
             {result.open_questions && result.open_questions.length > 0 && (
               <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
                 <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
                   <HelpCircle className="w-3.5 h-3.5 text-amber-600" />
                   <h3 className="text-xs font-bold text-slate-700 tracking-wide uppercase">
-                    待确认问题 · {result.open_questions.length}
+                    {t('notice.openQuestions' as any) || 'Open Questions'} · {result.open_questions.length}
                   </h3>
                 </div>
                 <ul className="p-3 space-y-2">
@@ -392,7 +402,7 @@ const ModeButton: React.FC<ModeButtonProps> = ({ active, disabled, onClick, labe
   </button>
 );
 
-const BackendBanner: React.FC<{ message: string }> = ({ message }) => (
+const BackendBanner: React.FC<{ message: string; t: any }> = ({ message, t }) => (
   <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
     <span>{message}</span>

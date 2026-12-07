@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useT } from '../i18n';
 import {
   ZoomIn,
   ZoomOut,
@@ -37,6 +38,7 @@ export const ViewAdaptationControls: React.FC<ViewAdaptationControlsProps> = ({
   onDensityChange,
   variant = 'popover',
 }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

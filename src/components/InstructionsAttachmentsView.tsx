@@ -33,6 +33,7 @@ import {
   GENERATION_MODE_META,
 } from '../types/instructionsAttachments';
 import { MOCK_ATTACHMENTS, MOCK_VALIDATIONS } from '../data/mockInstructionsAttachments';
+import { useT } from '../i18n';
 
 // 附件图标映射
 const attachmentIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -88,6 +89,7 @@ interface InstructionsAttachmentsViewProps {
 }
 
 export const InstructionsAttachmentsView: React.FC<InstructionsAttachmentsViewProps> = ({ projectName }) => {
+  const t = useT();
   const [attachments, setAttachments] = useState<AttachmentDefinition[]>(MOCK_ATTACHMENTS);
   const [activeCode, setActiveCode] = useState<string>('01');
   const [editingField, setEditingField] = useState<string | null>(null);

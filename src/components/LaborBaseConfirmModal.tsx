@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { HelpCircle, Check, X, AlertCircle } from 'lucide-react';
+import { useT } from '../i18n';
 
 interface LaborBaseConfirmModalProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const t = useT();
   const [rate, setRate] = useState<number>(currentBaseRate);
   const [useCustom, setUseCustom] = useState<boolean>(false);
 
@@ -28,7 +30,7 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
               <HelpCircle className="w-4 h-4" />
             </span>
             <h3 className="text-sm font-semibold text-slate-900">
-              人工费定额固定基数确认
+              {t('modals.labor.title')}
             </h3>
           </div>
           <button
@@ -43,16 +45,16 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
           <div className="bg-blue-50/70 border border-blue-100 rounded-lg p-3 text-xs text-blue-900 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium">投标组价定额管理规范：</p>
+              <p className="font-medium">{t('modals.labor.description')}</p>
               <p className="text-blue-700 mt-0.5">
-                人工费定额价根据人工工日乘以项目执行基数得出，每次组价测算前系统提供最新用工基数核验确认。
+                {t('modals.labor.warning')}
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
             <label className="text-xs font-semibold text-slate-700 block">
-              当前项目执行的人工基数 (DZD/工日)：
+              {t('modals.labor.currentBase')} ({t('modals.labor.unit')}):
             </label>
 
             <div className="grid grid-cols-2 gap-3">
@@ -69,7 +71,7 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-600">默认固定基数</span>
+                  <span className="text-xs font-medium text-slate-600">{t('modals.labor.defaultBase' as any) || 'Default Base'}</span>
                   {!useCustom && rate === 6500 && (
                     <Check className="w-3.5 h-3.5 text-blue-600" />
                   )}
@@ -77,7 +79,7 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
                 <div className="text-lg font-bold text-slate-900 mt-1 font-mono tabular-nums">
                   6,500 <span className="text-xs font-normal text-slate-500">DZD</span>
                 </div>
-                <span className="text-xs text-slate-400 mt-0.5 block">Phoenix 智慧医疗综合体项目基准值</span>
+                <span className="text-xs text-slate-400 mt-0.5 block">{t('modals.labor.referenceNote' as any) || 'Phoenix project reference'}</span>
               </button>
 
               <button
@@ -90,13 +92,13 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-600">输入更新基数</span>
+                  <span className="text-xs font-medium text-slate-600">{t('modals.labor.customInput' as any) || 'Custom Input'}</span>
                   {useCustom && <Check className="w-3.5 h-3.5 text-blue-600" />}
                 </div>
                 <div className="text-lg font-bold text-slate-900 mt-1">
-                  自定义调整
+                  {t('modals.labor.customAdjust' as any) || 'Custom Adjust'}
                 </div>
-                <span className="text-xs text-slate-400 mt-0.5 block">根据近期汇率/工资调整</span>
+                <span className="text-xs text-slate-400 mt-0.5 block">{t('modals.labor.customHint' as any) || 'Based on recent FX/wage'}</span>
               </button>
             </div>
 
@@ -108,14 +110,14 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
                     value={rate}
                     onChange={(e) => setRate(Number(e.target.value) || 0)}
                     className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono tabular-nums"
-                    placeholder="输入新基数数值，例如 6800"
+                    placeholder={t('modals.labor.customPlaceholder' as any) || 'Enter new base rate, e.g. 6800'}
                   />
                   <span className="text-xs font-medium text-slate-600 shrink-0">
-                    DZD / 工日
+                    {t('modals.labor.unit')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  本次测算将以 <span className="font-semibold text-slate-800 font-mono tabular-nums">{rate} DZD</span> 重新计算所有清单项的人工费定额。
+                  {t('modals.labor.recalcNote' as any) || 'All items will be recalculated with'} <span className="font-semibold text-slate-800 font-mono tabular-nums">{rate} DZD</span>.
                 </p>
               </div>
             )}
@@ -127,14 +129,14 @@ export const LaborBaseConfirmModal: React.FC<LaborBaseConfirmModalProps> = ({
             onClick={onCancel}
             className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
           >
-            取消
+            {t('common.actions.cancel')}
           </button>
           <button
             onClick={() => onConfirm(rate)}
             className="px-4 py-2 text-xs font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
           >
             <Check className="w-3.5 h-3.5" />
-            <span>确认并开始双库匹配组价</span>
+            <span>{t('modals.labor.confirmAndStart' as any) || 'Confirm & Start Matching'}</span>
           </button>
         </div>
       </div>
