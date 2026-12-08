@@ -204,11 +204,11 @@ export const GlobalConfigAndRfqView: React.FC<GlobalConfigAndRfqViewProps> = ({
                     </label>
                     <input
                       type="number"
-                      value={currentParams.auxCostCoefficient}
+                      value={currentParams.auxCoefficient}
                       onChange={(e) =>
                         setCurrentParams({
                           ...currentParams,
-                          auxCostCoefficient: Number(e.target.value) || 0,
+                          auxCoefficient: Number(e.target.value) || 0,
                         })
                       }
                       className="w-full px-2.5 py-1.5 font-mono border rounded bg-white"
@@ -223,11 +223,11 @@ export const GlobalConfigAndRfqView: React.FC<GlobalConfigAndRfqViewProps> = ({
                     </label>
                     <input
                       type="number"
-                      value={currentParams.machBaseValue}
+                      value={currentParams.machineryBaseValue}
                       onChange={(e) =>
                         setCurrentParams({
                           ...currentParams,
-                          machBaseValue: Number(e.target.value) || 0,
+                          machineryBaseValue: Number(e.target.value) || 0,
                         })
                       }
                       className="w-full px-2.5 py-1.5 font-mono border rounded bg-white"
@@ -239,11 +239,11 @@ export const GlobalConfigAndRfqView: React.FC<GlobalConfigAndRfqViewProps> = ({
                     </label>
                     <input
                       type="number"
-                      value={currentParams.machCostCoefficient}
+                      value={currentParams.machineryCoefficient}
                       onChange={(e) =>
                         setCurrentParams({
                           ...currentParams,
-                          machCostCoefficient: Number(e.target.value) || 0,
+                          machineryCoefficient: Number(e.target.value) || 0,
                         })
                       }
                       className="w-full px-2.5 py-1.5 font-mono border rounded bg-white"
@@ -268,11 +268,11 @@ export const GlobalConfigAndRfqView: React.FC<GlobalConfigAndRfqViewProps> = ({
                   <input
                     type="number"
                     step="0.01"
-                    value={currentParams.managementFeeRate}
+                    value={currentParams.managementRate}
                     onChange={(e) =>
                       setCurrentParams({
                         ...currentParams,
-                        managementFeeRate: Number(e.target.value) || 0,
+                        managementRate: Number(e.target.value) || 0,
                       })
                     }
                     className="w-full px-2.5 py-1.5 font-mono border rounded bg-white"

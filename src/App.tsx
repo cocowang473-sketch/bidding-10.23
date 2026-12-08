@@ -65,12 +65,61 @@ import {
 import { TenderProject, TenderStage } from './types/tenderProject';
 import { INITIAL_TENDER_PROJECTS } from './data/mockTenderProjects';
 import { TenderProjectsHubView } from './components/TenderProjectsHubView';
+import { LoginView } from './components/LoginView';
+import {
+  AuthUser,
+  getAuthStatus,
+  fetchCurrentUser,
+  logoutAccount,
+} from './utils/authApi';
 import { useT, useLanguage } from './i18n';
 import { zh, en } from './i18n/dict';
 
 export default function App() {
   const t = useT();
   const { locale } = useLanguage();
+
+  // ========== 认证会话状态 (账号密码登录，无自主注册) ==========
+  const [authChecking, setAuthChecking] = useState<boolean>(true);
+  const [requiresSetup, setRequiresSetup] = useState<boolean>(false);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const status = await getAuthStatus();
+        if (cancelled) return;
+        setRequiresSetup(status.requiresSetup);
+        if (!status.requiresSetup) {
+          const user = await fetchCurrentUser();
+          if (!cancelled && user) {
+            setCurrentUser(user);
+          }
+        }
+      } catch {
+        // Ignore transient startup check errors
+      } finally {
+        if (!cancelled) {
+          setAuthChecking(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    await logoutAccount();
+    setCurrentUser(null);
+    try {
+      const status = await getAuthStatus();
+      setRequiresSetup(status.requiresSetup);
+    } catch {
+      setRequiresSetup(false);
+    }
+  };
 
   // ========== 多标段管理状态 ==========
   const [tenderProjects, setTenderProjects] = useState<TenderProject[]>(INITIAL_TENDER_PROJECTS);
@@ -136,30 +185,83 @@ export default function App() {
   };
 
   // 更新提案章节
-  const setProposalSections = (sections: ProposalSection[]) => {
-    updateTender(activeTenderId, { proposalSections: sections });
+  const setProposalSections = (updater: React.SetStateAction<ProposalSection[]>) => {
+    setTenderProjects((prev) =>
+      prev.map((t) =>
+        t.id === activeTenderId
+          ? {
+              ...t,
+              proposalSections:
+                typeof updater === 'function' ? updater(t.proposalSections) : updater,
+            }
+          : t
+      )
+    );
   };
 
   // 更新变量值
-  const setVariableValues = (values: VariableValues) => {
-    updateTender(activeTenderId, { variableValues: values });
+  const setVariableValues = (updater: React.SetStateAction<VariableValues>) => {
+    setTenderProjects((prev) =>
+      prev.map((t) =>
+        t.id === activeTenderId
+          ? {
+              ...t,
+              variableValues:
+                typeof updater === 'function' ? updater(t.variableValues) : updater,
+            }
+          : t
+      )
+    );
   };
 
   // 更新量单
-  const setBoqItems = (items: BoqItem[]) => {
-    updateTender(activeTenderId, { boqItems: items });
+  const setBoqItems = (updater: React.SetStateAction<BoqItem[]>) => {
+    setTenderProjects((prev) =>
+      prev.map((t) =>
+        t.id === activeTenderId
+          ? {
+              ...t,
+              boqItems: typeof updater === 'function' ? updater(t.boqItems) : updater,
+            }
+          : t
+      )
+    );
   };
 
   // 更新询价记录
-  const setRfqRecords = (records: RfqInquiryRecord[]) => {
-    updateTender(activeTenderId, { rfqRecords: records });
+  const setRfqRecords = (updater: React.SetStateAction<RfqInquiryRecord[]>) => {
+    setTenderProjects((prev) =>
+      prev.map((t) =>
+        t.id === activeTenderId
+          ? {
+              ...t,
+              rfqRecords: typeof updater === 'function' ? updater(t.rfqRecords) : updater,
+            }
+          : t
+      )
+    );
   };
 
   // 产品架构与交互逻辑规范 (PRD / PDF) 弹窗状态
   const [isProductDocModalOpen, setIsProductDocModalOpen] = useState(false);
 
-  // 左侧边栏折叠状态
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // 左侧边栏折叠状态：屏幕小于 1200px 自动收起，保障窄屏与中屏工作区空间
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 1200;
+    }
+    return false;
+  });
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1200) {
+        setIsSidebarCollapsed(true);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // 组装工作台已精简为单一模式：工程量清单智能组价
   const [workbenchSubTab, setWorkbenchSubTab] = useState<'variables' | 'boq'>('boq');
@@ -183,23 +285,15 @@ export default function App() {
   const [isBidImportModalOpen, setIsBidImportModalOpen] = useState(false);
   const [backendAlert, setBackendAlert] = useState<string | null>(null);
 
-  // 启动时尝试静默登录 + 恢复上次项目
+  // 启动时恢复本地缓存的 aivl 项目上下文（仅在已获取 aivl token 时）
   React.useEffect(() => {
+    if (!currentUser) return;
     let cancelled = false;
     (async () => {
-      try {
-        await ensureLoggedIn();
-      } catch (e) {
-        if (!cancelled) {
-          setBackendAlert(
-            'aivl 后端未就绪(默认 http://127.0.0.1:8000),招标文件智能解读功能将不可用,请参考 README 启动后端。'
-          );
-        }
-        return;
-      }
       const pid = getStoredProjectId();
       if (!pid) return;
       try {
+        await ensureLoggedIn();
         const [proj, notice, inst] = await Promise.all([
           getProject(pid).catch(() => null),
           getNoticeAnalysis(pid).catch(() => null),
@@ -210,13 +304,13 @@ export default function App() {
         if (notice) setNoticeAnalysis(notice);
         if (inst) setInstructionsRecord(inst);
       } catch {
-        /* ignore,等用户主动触发 */
+        /* aivl 后端未配置时保持离线降级模式 */
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [currentUser]);
 
   const handleBidImported = (project: AivlProject, zipName: string) => {
     setAivlProject(project);
@@ -644,6 +738,32 @@ export default function App() {
     setRfqRecords((prev) => [record, ...prev]);
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center font-sans text-slate-600 text-sm">
+        <div className="flex items-center gap-2.5 px-4 py-3 bg-white border border-slate-200 rounded-xl shadow-xs">
+          <span className="w-4 h-4 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
+          <span>{t('auth.loading.checkingSession')}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <LoginView
+        requiresSetup={requiresSetup}
+        onLoginSuccess={(user) => {
+          setCurrentUser(user);
+        }}
+        onSetupCompleted={(user) => {
+          setRequiresSetup(false);
+          setCurrentUser(user);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-row font-sans text-slate-900">
       {/* 企业级专业左侧垂直导航侧边栏 */}
@@ -651,7 +771,7 @@ export default function App() {
         currentNavId={currentNavId}
         onNavigate={handleSidebarNavigate}
         isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+        onToggleCollapse={handleToggleSidebar}
         counts={{
           boqItems: boqItems.length,
           contracts: historicalContracts.length,
@@ -673,9 +793,10 @@ export default function App() {
           onTabChange={setActiveTab}
           onExport={() => setIsExportModalOpen(true)}
           onOpenProductDoc={() => setIsProductDocModalOpen(true)}
+          onOpenHistoryDrawer={() => setIsHistoryDrawerOpen(true)}
           isSidebarCollapsed={isSidebarCollapsed}
-          onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
-          currentProjectName={activeTender?.projectName}
+          onToggleSidebar={handleToggleSidebar}
+          currentProjectName={activeTender?.name}
           currentBreadcrumb={currentBreadcrumb}
           layoutWidth={layoutWidth}
           onLayoutWidthChange={setLayoutWidth}
@@ -684,21 +805,12 @@ export default function App() {
           density={tableDensity}
           onDensityChange={setTableDensity}
           showExportButton={currentNavId === 'workbench-boq'}
+          currentUser={currentUser}
+          onLogout={handleLogout}
         />
 
-        {/* 主视图内容区域：全宽流式自适应 / 自定义缩放 / 纯功能工作区 */}
-        <main
-          className={`flex-1 transition-all duration-150 ${
-            layoutWidth === 'fluid'
-              ? 'w-full px-4 sm:px-6 lg:px-8 py-5'
-              : layoutWidth === 'wide'
-              ? 'max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5'
-              : 'max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5'
-          }`}
-          style={{
-            zoom: zoomScale !== 100 ? `${zoomScale}%` : undefined,
-          }}
-        >
+        {/* 主视图内容区域：全宽流式自适应 */}
+        <main className="flex-1 w-full min-w-0 px-3 sm:px-6 lg:px-8 py-4 sm:py-5 transition-all duration-150">
           {/* 标段管理中心 */}
           {activeTab === 'tender-hub' && (
             <TenderProjectsHubView
@@ -875,13 +987,21 @@ export default function App() {
               packageFileName: result.projectName + '.zip',
               packageFileSize: '未知',
               currentStep: 'notice',
-              attachments: result.files.map((f) => ({
-                id: `ATT-${Date.now().toString().slice(-5)}-${f.name.slice(0, 3)}`,
+              attachments: result.files.map((f, idx) => ({
+                id: `ATT-${Date.now().toString().slice(-5)}-${idx}`,
                 name: f.name,
-                type: f.type as any,
-                uploadedAt: new Date().toISOString(),
+                fileName: f.name,
+                category: f.type === 'notice' ? 'addenda' : f.type === 'pricing' ? 'financial' : 'legal',
+                fileType: f.name.endsWith('.xlsx') ? 'xlsx' : f.name.endsWith('.pdf') ? 'pdf' : 'docx',
                 fileSize: '未知',
-                parsedStatus: f.status === 'parsed' ? 'done' : 'pending',
+                uploadedAt: new Date().toISOString(),
+                uploader: '当前商务造价师',
+                version: 'v1.0',
+                tags: [f.type],
+                summary: `从招标包导入: ${f.name}`,
+                linkedVariables: [],
+                importance: 'required',
+                verificationStatus: f.status === 'parsed' ? 'verified' : 'pending',
               })),
               variableValues: INITIAL_VARIABLE_VALUES,
               proposalSections: INITIAL_PROPOSAL_SECTIONS,
@@ -892,10 +1012,18 @@ export default function App() {
             setActiveTenderId(newProject.id);
             setIsBidImportModalOpen(false);
 
-            // 上传完成后留在标段管理中心，用户可以查看文件、确认后再决定下一步
-            // 不自动跳转，由用户在标段卡片上点击"招标公告/投标须知/组价"进入对应工作台
-            setActiveTab('tender-hub');
-          }}
+              // 上传完成后留在标段管理中心，用户可以查看文件、确认后再决定下一步
+              // 不自动跳转，由用户在标段卡片上点击"招标公告/投标须知/组价"进入对应工作台
+              setActiveTab('tender-hub');
+            }}
+          />
+
+        {/* 操作审计变更历史抽屉 */}
+        <ChangeHistoryDrawer
+          isOpen={isHistoryDrawerOpen}
+          historyList={historyList}
+          onClose={() => setIsHistoryDrawerOpen(false)}
+          onClearHistory={() => setHistoryList([])}
         />
       </div>
     </div>

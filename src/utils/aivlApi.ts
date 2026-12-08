@@ -11,11 +11,9 @@ import {
 } from '../types/bidding';
 
 const API_BASE = '/aivl'; // Vite 代理到 http://127.0.0.1:8000/api
-const TOKEN_KEY = 'aivl.token';
 const PROJECT_KEY = 'bidcraft.aivl.projectId';
 
-const DEFAULT_USERNAME = 'admin';
-const DEFAULT_PASSWORD = 'ChangeMe@Strong1';
+let inMemoryAivlToken: string | null = null;
 
 export class AivlApiError extends Error {
   status: number;
@@ -28,13 +26,11 @@ export class AivlApiError extends Error {
 }
 
 export function getStoredToken(): string | null {
-  return typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
+  return inMemoryAivlToken;
 }
 
 export function setStoredToken(token: string | null): void {
-  if (typeof localStorage === 'undefined') return;
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  inMemoryAivlToken = token;
 }
 
 export function getStoredProjectId(): number | null {
@@ -92,8 +88,8 @@ async function request<T>(
 }
 
 export async function login(
-  username = DEFAULT_USERNAME,
-  password = DEFAULT_PASSWORD
+  username: string,
+  password: string
 ): Promise<AivlAuthToken> {
   const res = await request<AivlAuthToken>(
     '/auth/login',
@@ -104,9 +100,10 @@ export async function login(
   return res;
 }
 
-export async function ensureLoggedIn(force = false): Promise<void> {
-  if (!force && getStoredToken()) return;
-  await login();
+export async function ensureLoggedIn(_force = false): Promise<void> {
+  if (!getStoredToken()) {
+    throw new AivlApiError('请先登录后端服务', 401);
+  }
 }
 
 export async function logout(): Promise<void> {

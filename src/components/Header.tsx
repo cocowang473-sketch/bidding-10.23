@@ -23,6 +23,8 @@ import {
 } from './ViewAdaptationControls';
 import { useT } from '../i18n';
 import { LanguageSwitcher } from '../i18n';
+import { AuthUser } from '../utils/authApi';
+import { UserProfileMenu } from './UserProfileMenu';
 
 interface HeaderProps {
   activeTab: 'workbench' | 'dual-db' | 'rfq' | 'config' | 'notice' | 'instructions' | 'tender-hub';
@@ -48,6 +50,8 @@ interface HeaderProps {
   density?: TableDensityMode;
   onDensityChange?: (density: TableDensityMode) => void;
   showExportButton?: boolean;
+  currentUser?: AuthUser | null;
+  onLogout?: () => Promise<void> | void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -69,6 +73,8 @@ export const Header: React.FC<HeaderProps> = ({
   density = 'standard',
   onDensityChange,
   showExportButton = false,
+  currentUser,
+  onLogout,
 }) => {
   const t = useT();
   const displayLastSaved = lastSavedText || t('header.justNow');
@@ -79,11 +85,11 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 h-16">
           {/* 左侧：侧边栏折叠按钮 + 面包屑导航与系统上下文 */}
-          <div className="flex items-center gap-3 shrink-0 min-w-0">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all duration-200 cursor-pointer border border-slate-200 hover:border-slate-300 hover:shadow-sm"
+                className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all duration-200 cursor-pointer border border-slate-200 hover:border-slate-300 hover:shadow-sm shrink-0"
                 title={isSidebarCollapsed ? t('header.sidebarToggle.expand') : t('header.sidebarToggle.collapse')}
               >
                 {isSidebarCollapsed ? (
@@ -94,15 +100,15 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm sm:text-base font-bold text-slate-900 tracking-tight whitespace-nowrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-sm sm:text-base font-bold text-slate-900 tracking-tight whitespace-nowrap shrink-0">
                   BidCraft
                 </span>
                 {currentBreadcrumb && (
                   <>
-                    <span className="text-slate-400 text-sm">·</span>
-                    <span className="text-sm text-slate-700 font-medium whitespace-nowrap">
+                    <span className="text-slate-400 text-sm hidden sm:inline">·</span>
+                    <span className="text-sm text-slate-700 font-medium truncate hidden sm:inline">
                       {currentBreadcrumb.item}
                     </span>
                   </>
@@ -134,23 +140,10 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* 右侧：全局核心动作与自适应调节 */}
+          {/* 右侧：全局核心动作 */}
           <div className="flex items-center gap-2.5 shrink-0">
             {/* 语言切换器 */}
             <LanguageSwitcher />
-
-            {/* 界面自适应与显示调节 */}
-            {onLayoutWidthChange && onZoomScaleChange && onDensityChange && (
-              <ViewAdaptationControls
-                layoutWidth={layoutWidth}
-                onLayoutWidthChange={onLayoutWidthChange}
-                zoomScale={zoomScale}
-                onZoomScaleChange={onZoomScaleChange}
-                density={density}
-                onDensityChange={onDensityChange}
-                variant="popover"
-              />
-            )}
 
             {showExportButton && (
               <button
@@ -160,6 +153,16 @@ export const Header: React.FC<HeaderProps> = ({
                 <Download className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
                 <span>{t('header.export')}</span>
               </button>
+            )}
+
+            {currentUser && onLogout && (
+              <>
+                <div aria-hidden="true" className="h-5 w-px bg-slate-200 mx-0.5" />
+                <UserProfileMenu
+                  user={currentUser}
+                  onLogout={onLogout}
+                />
+              </>
             )}
           </div>
         </div>

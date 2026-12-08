@@ -36,6 +36,7 @@ export const MaterialAliasManagerView: React.FC<MaterialAliasManagerViewProps> =
   const [newSingleAlias, setNewSingleAlias] = useState('');
   const [saveSuccessId, setSaveSuccessId] = useState<string | null>(null);
 
+  const showMatchSandbox = false;
   // 实验室测试状态
   const [testQuery, setTestQuery] = useState('Armoire d’alimentation TGBT 2500A');
   const [matchResult, setMatchResult] = useState<{
@@ -237,7 +238,7 @@ export const MaterialAliasManagerView: React.FC<MaterialAliasManagerViewProps> =
         </div>
 
         {/* 智能别名匹配实验室 (实时语义测试沙盒) —— 已隐藏 */}
-        {false && (
+        {showMatchSandbox && (
           <div className="mt-4 p-4 bg-slate-900 text-white rounded-xl shadow-md space-y-3">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2">
               <div className="flex items-center gap-2">
@@ -268,7 +269,7 @@ export const MaterialAliasManagerView: React.FC<MaterialAliasManagerViewProps> =
               </div>
 
               <div className="md:col-span-6 bg-slate-800/80 p-3 rounded-lg border border-slate-700 text-xs space-y-1">
-                {matchResult?.matchedMaterial ? (
+                {matchResult && matchResult.matchedMaterial ? (
                   <>
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-emerald-400 flex items-center gap-1">

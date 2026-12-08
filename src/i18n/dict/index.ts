@@ -28,6 +28,8 @@ import { matrixZh } from './matrix.zh';
 import { matrixEn } from './matrix.en';
 import { attachmentManagerZh } from './attachmentManager.zh';
 import { attachmentManagerEn } from './attachmentManager.en';
+import { authZh } from './auth.zh';
+import { authEn } from './auth.en';
 import type { NestedKey } from '../types';
 
 export const zh = {
@@ -46,6 +48,7 @@ export const zh = {
   instructions: instructionsZh,
   matrix: matrixZh,
   attachmentManager: attachmentManagerZh,
+  auth: authZh,
 } as const;
 
 export const en = {
@@ -64,6 +67,7 @@ export const en = {
   instructions: instructionsEn,
   matrix: matrixEn,
   attachmentManager: attachmentManagerEn,
+  auth: authEn,
 } as const;
 
 export type Dict = typeof zh;

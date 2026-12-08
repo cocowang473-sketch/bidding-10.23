@@ -195,7 +195,7 @@ export const TenderProjectsHubView: React.FC<TenderProjectsHubViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filteredTenders.map((tender) => {
           const isActive = tender.id === activeTenderId;
-          const attCount = tender.attachmentCount || 0;
+          const attCount = tender.attachments?.length || 0;
           const varCount = Object.keys(tender.variableValues).length;
           const hasBoq = tender.boqItems.length > 0;
 

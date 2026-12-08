@@ -57,7 +57,7 @@ export const BilingualProposalExportModal: React.FC<BilingualProposalExportModal
       // 2. 法语插值解析
       const frContent = (sec.templateContentFr || sec.templateContent).replace(
         /\[([^\]]+)\]/g,
-        (_, key) => {
+        (_: string, key: string) => {
           return frenchVariableValues[key] || variableValues[key] || `[${key}]`;
         }
       );
